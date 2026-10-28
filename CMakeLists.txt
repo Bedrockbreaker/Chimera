@@ -1,14 +1,14 @@
 cmake_minimum_required(VERSION 3.15)
 project(Chimera VERSION 1.0.0)
 
-add_library(CPP23 INTERFACE)
-target_compile_features(CPP23 INTERFACE cxx_std_23)
+add_library(CPP26 INTERFACE)
+target_compile_features(CPP26 INTERFACE cxx_std_26)
 
 add_executable(Chimera
 	"${CMAKE_CURRENT_SOURCE_DIR}/src/main.cpp"
 )
 target_include_directories(Chimera PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/include")
-target_link_libraries(Chimera PUBLIC CPP23)
+target_link_libraries(Chimera PUBLIC CPP26)
 
 install(TARGETS Chimera DESTINATION bin)
 install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/include DESTINATION .)
