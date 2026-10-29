@@ -1,0 +1,7 @@
+InlayHints:
+  Enabled: Yes
+  DeducedTypes: Yes
+  ParameterNames: No
+  Designators: Yes
+CompileFlags:
+  Add: ["-std=c++26"]
