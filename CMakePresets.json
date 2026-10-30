@@ -12,10 +12,10 @@
 				"CMAKE_C_COMPILER": "clang",
 				"CMAKE_CXX_COMPILER": "clang++",
 				"CMAKE_BUILD_TYPE": "Debug",
-				"CMAKE_CXX_FLAGS": "-stdlib=libc++",
+				"CMAKE_CXX_FLAGS": "-stdlib=libstdc++",
 				"CMAKE_C_FLAGS_DEBUG": "-glldb",
 				"CMAKE_CXX_FLAGS_DEBUG": "-glldb",
-				"CMAKE_EXE_LINKER_FLAGS": "-stdlib=libc++ -lc++abi",
+				"CMAKE_EXE_LINKER_FLAGS": "-stdlib=libstdc++ -lc++abi",
 				"CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
 			}
 		},
@@ -30,10 +30,10 @@
 				"CMAKE_C_COMPILER": "clang",
 				"CMAKE_CXX_COMPILER": "clang++",
 				"CMAKE_BUILD_TYPE": "Release",
-				"CMAKE_CXX_FLAGS": "-stdlib=libc++",
+				"CMAKE_CXX_FLAGS": "-stdlib=libstdc++",
 				"CMAKE_C_FLAGS_DEBUG": "-glldb",
 				"CMAKE_CXX_FLAGS_DEBUG": "-glldb",
-				"CMAKE_EXE_LINKER_FLAGS": "-stdlib=libc++ -lc++abi",
+				"CMAKE_EXE_LINKER_FLAGS": "-stdlib=libstdc++ -lc++abi",
 				"CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
 			}
 		}
