@@ -1,64 +1,72 @@
 #include <chrono>
 #include <dbus-cxx.h>
 #include <iostream>
-#include <thread>
 
-double add(double a, double b)
+#include "generated/dbus/KWinScriptingProxy.h"
+#include "org_kde_kwin_ScriptingProxy.h"
+#include "ScriptHandle.hpp"
+
+int32_t foobar(const std::string& arg)
 {
-	std::cout << "adding " << a << " and " << b << std::endl;
-	return a + b;
+	return 42;
 }
 
-int run_server()
+int main()
 {
 	std::shared_ptr<DBus::Dispatcher> dispatcher = DBus::StandaloneDispatcher::create();
 	std::shared_ptr<DBus::Connection> connection = dispatcher->create_connection(DBus::BusType::SESSION);
 
-	if (connection->request_name("chimera.server", DBUSCXX_NAME_FLAG_REPLACE_EXISTING)
+	if (connection->request_name("bedrock.chimera", DBUSCXX_NAME_FLAG_REPLACE_EXISTING)
 		!= DBus::RequestNameResponse::PrimaryOwner)
 	{
+		std::cerr << "Failed to acquire bus name.\n";
 		return 1;
 	}
 
-	std::shared_ptr<DBus::Object> myObject =
-		connection->create_object("/chimera/example", DBus::ThreadForCalling::DispatcherThread);
+	std::shared_ptr<DBus::Object> root = connection->create_object("/", DBus::ThreadForCalling::DispatcherThread);
+	root->create_method<int32_t(std::string)>("bedrock.chimera.scripting", "return", sigc::ptr_fun(foobar));
 
-	myObject->create_method<double(double, double)>("chimera.add", "add", sigc::ptr_fun(add));
+	std::shared_ptr<KWin::KWinScriptingProxy>		   proxy = KWin::KWinScriptingProxy::create(connection);
+	std::shared_ptr<KWin::org_kde_kwin_ScriptingProxy> interface = proxy->getorg_kde_kwin_ScriptingInterface();
 
-	std::this_thread::sleep_for(std::chrono::seconds(10));
+	ScriptHandle script = { interface,
+							"/home/bedrock/Projects/Chimera/src/kwin_scripts/test.js",
+							"bedrock_chimera_test" };
 
-	return 0;
-}
-
-int run_client()
-{
-	std::shared_ptr<DBus::Dispatcher> dispatcher = DBus::StandaloneDispatcher::create();
-	std::shared_ptr<DBus::Connection> connection = dispatcher->create_connection(DBus::BusType::SESSION);
-
-	std::shared_ptr<DBus::ObjectProxy> myObject = connection->create_object_proxy("chimera.server", "/chimera/example");
-
-	DBus::MethodProxy<double(double, double)>& add_proxy =
-		*(myObject->create_method<double(double, double)>("chimera.add", "add"));
-
-	double result;
-	result = add_proxy(1.0f, 2.0f);
-
-	std::cout << result << std::endl;
-
-	return 0;
-}
-
-int main(int argc, char** argv)
-{
-	if (argc != 2) return 1;
-
-	std::string_view serverTag = "server";
-	if (argv[1] == serverTag)
+	try
 	{
-		return run_server();
+		std::chrono::time_point start = std::chrono::high_resolution_clock::now();
+		constexpr int			iterations = 1'000'0;
+
+		for (int i = 0; i < iterations; i++)
+		{
+			int32_t script_id = script.load();
+
+			if (script_id < 0)
+			{
+				std::cerr << "Failed to load script\n";
+				return 1;
+			}
+
+			std::shared_ptr<DBus::ObjectProxy> script_proxy = connection->create_object_proxy(
+				"org.kde.KWin",
+				"/Scripting/Script" + std::to_string(script_id),
+				DBus::ThreadForCalling::DispatcherThread);
+
+			DBus::MethodProxy<void(void)>& run_script =
+				*(script_proxy->create_method<void(void)>("org.kde.kwin.Script", "run"));
+
+			run_script();
+
+			script.unload();
+		}
+
+		std::chrono::duration<double, std::milli> elapsed = std::chrono::high_resolution_clock::now() - start;
+		std::cout << "Time: " << elapsed.count() / iterations << "ms\n";
 	}
-	else
+	catch (const std::exception& e)
 	{
-		return run_client();
+		std::cerr << "Error: " << e.what() << std::endl;
+		return 1;
 	}
 }

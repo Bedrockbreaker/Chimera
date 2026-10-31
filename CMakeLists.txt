@@ -8,6 +8,7 @@ target_compile_features(CPP26 INTERFACE cxx_std_26)
 
 add_executable(Chimera
 	"${CMAKE_CURRENT_SOURCE_DIR}/src/main.cpp"
+	"${CMAKE_CURRENT_SOURCE_DIR}/src/ScriptHandle.cpp"
 )
 target_include_directories(Chimera PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/include")
 target_link_libraries(Chimera PUBLIC CPP26)
@@ -22,6 +23,36 @@ include(FindPkgConfig)
 pkg_check_modules(dbus-cxx REQUIRED IMPORTED_TARGET dbus-cxx-2.0)
 
 target_link_libraries(Chimera PRIVATE PkgConfig::dbus-cxx)
+
+# Generate Proxies for KWin DBus Interface
+
+find_program(DBUS_CXX_XML2CPP NAMES dbus-cxx-xml2cpp REQUIRED)
+
+set(DBUS_XML "${CMAKE_CURRENT_SOURCE_DIR}/lib/dbus/kwin-scripting.xml")
+set(DBUS_GENERATED_DIR "${CMAKE_CURRENT_SOURCE_DIR}/src/generated/dbus")
+file(MAKE_DIRECTORY "${DBUS_GENERATED_DIR}")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${DBUS_XML}")
+
+execute_process(
+	COMMAND
+		"${DBUS_CXX_XML2CPP}"
+		--proxy
+		"--xml=${DBUS_XML}"
+		--file
+
+	WORKING_DIRECTORY "${DBUS_GENERATED_DIR}"
+	
+	RESULT_VARIABLE GENERATOR_RESULT
+)
+
+if(NOT GENERATOR_RESULT EQUAL 0)
+	message(FATAL_ERROR "Failed to generate DBus Proxies")
+endif()
+
+file(GLOB DBUS_GENERATED_SOURCES CONFIGURE_DEPENDS "${DBUS_GENERATED_DIR}/*.cpp")
+
+target_sources(Chimera PRIVATE ${DBUS_GENERATED_SOURCES})
+target_include_directories(Chimera PRIVATE "${DBUS_GENERATED_DIR}")
 
 # Packaging
 
