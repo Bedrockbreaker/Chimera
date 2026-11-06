@@ -20,6 +20,12 @@ install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/LICENSE DESTINATION .)
 
 include(FindPkgConfig)
 
+# Link against udev++
+
+find_package(udev++ REQUIRED)
+
+target_link_libraries(Chimera PRIVATE udev++::udev++)
+
 # Link against libevdevxx
 
 pkg_check_modules(libevdevxx REQUIRED IMPORTED_TARGET libevdevxx)
