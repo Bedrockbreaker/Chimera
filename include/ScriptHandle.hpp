@@ -1,5 +1,6 @@
 #pragma once
 
+#include <dbus-cxx.h>
 #include <string>
 
 #include "org_kde_kwin_ScriptingProxy.h"
@@ -13,13 +14,15 @@ private:
 
 	std::shared_ptr<KWin::org_kde_kwin_ScriptingProxy> m_interface;
 
-	bool m_loaded = false;
+	int32_t script_id = -1;
 
 public:
+	ScriptHandle() = default;
+
 	ScriptHandle(
 		std::shared_ptr<KWin::org_kde_kwin_ScriptingProxy> interface,
-		const std::string&								   filePath,
-		const std::string&								   scriptName);
+		std::string_view								   filePath,
+		std::string_view								   scriptName);
 
 	// RAII for unloading script
 	~ScriptHandle();
@@ -33,6 +36,10 @@ public:
 	ScriptHandle& operator=(ScriptHandle&& other) noexcept;
 
 	int32_t load();
+
+	void
+		run(const std::shared_ptr<DBus::Connection> connection,
+			DBus::ThreadForCalling					threadForCalling = DBus::ThreadForCalling::DispatcherThread) const;
 
 	void unload();
 };

@@ -9,6 +9,7 @@ target_compile_features(CPP26 INTERFACE cxx_std_26)
 add_executable(Chimera
 	"${CMAKE_CURRENT_SOURCE_DIR}/src/main.cpp"
 	"${CMAKE_CURRENT_SOURCE_DIR}/src/ScriptHandle.cpp"
+	"${CMAKE_CURRENT_SOURCE_DIR}/src/Stopwatch.cpp"
 )
 target_include_directories(Chimera PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/include")
 target_link_libraries(Chimera PUBLIC CPP26)
@@ -17,9 +18,16 @@ install(TARGETS Chimera DESTINATION bin)
 install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/include DESTINATION .)
 install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/LICENSE DESTINATION .)
 
-# Link against DBUS
-
 include(FindPkgConfig)
+
+# Link against libevdevxx
+
+pkg_check_modules(libevdevxx REQUIRED IMPORTED_TARGET libevdevxx)
+
+target_link_libraries(Chimera PRIVATE PkgConfig::libevdevxx)
+
+# Link against dbus-cxx
+
 pkg_check_modules(dbus-cxx REQUIRED IMPORTED_TARGET dbus-cxx-2.0)
 
 target_link_libraries(Chimera PRIVATE PkgConfig::dbus-cxx)
