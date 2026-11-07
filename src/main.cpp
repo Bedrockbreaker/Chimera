@@ -30,15 +30,15 @@ std::shared_ptr<DBus::Dispatcher>				   DBUS_DISPATCHER;
 std::shared_ptr<DBus::Connection>				   DBUS_CONNECTION;
 std::shared_ptr<KWin::KWinScriptingProxy>		   KWIN_PROXY;
 std::shared_ptr<KWin::org_kde_kwin_ScriptingProxy> KWIN_INTERFACE;
-std::shared_ptr<DBus::Object>					   PERSISTENT_OBJ;
-std::shared_ptr<DBus::Object>					   QUERY_OBJ;
-ScriptHandle									   PERSISTENT_SCRIPT;
-std::shared_ptr<DBus::ObjectProxy>				   PERSISTENT_SCRIPT_PROXY;
-evdev::Device									   CHIMERA_DEVICE;
-evdev::Uinput									   UINPUT;
-int32_t											   MOUSE_Y = 1;
-int32_t											   MOUSE_X = 1;
-std::unordered_map<std::string, std::string>	   DEVICE_NAMES_TO_DEVNODES;
+// std::shared_ptr<DBus::Object>					   PERSISTENT_OBJ;
+std::shared_ptr<DBus::Object> QUERY_OBJ;
+// ScriptHandle									   PERSISTENT_SCRIPT;
+// std::shared_ptr<DBus::ObjectProxy>				   PERSISTENT_SCRIPT_PROXY;
+evdev::Device								 CHIMERA_DEVICE;
+evdev::Uinput								 UINPUT;
+int32_t										 MOUSE_Y = 1;
+int32_t										 MOUSE_X = 1;
+std::unordered_map<std::string, std::string> DEVICE_NAMES_TO_DEVNODES;
 
 void query_window_geometry()
 {
@@ -178,40 +178,40 @@ void write_to_uinput(int32_t x, int32_t y, int32_t width, int32_t height, int32_
 	std::thread(handle_hotkey).detach();
 }
 
-void write_to_uinput2()
-{
-	if (ITERATION == ITERATIONS - 1)
-	{
-		std::printf("Average Time: %f\n", STOPWATCH.time().count() / static_cast<double>(ITERATIONS));
-		APPLICATION_RUNNING = false;
-		return;
-	}
-	ITERATION++;
+// void write_to_uinput2()
+// {
+// 	if (ITERATION == ITERATIONS - 1)
+// 	{
+// 		std::printf("Average Time: %f\n", STOPWATCH.time().count() / static_cast<double>(ITERATIONS));
+// 		APPLICATION_RUNNING = false;
+// 		return;
+// 	}
+// 	ITERATION++;
 
-	UINPUT.write_key(evdev::Code { KEY_MICMUTE }, true);
-	UINPUT.write_key(evdev::Code { KEY_MICMUTE }, false);
+// 	UINPUT.write_key(evdev::Code { KEY_MICMUTE }, true);
+// 	UINPUT.write_key(evdev::Code { KEY_MICMUTE }, false);
 
-	UINPUT.flush();
-}
+// 	UINPUT.flush();
+// }
 
-int32_t persistent_handler(std::string_view _)
-{
-	if (ITERATION == 0)
-	{
-		STOPWATCH.start();
-	}
+// int32_t persistent_handler(std::string_view _)
+// {
+// 	if (ITERATION == 0)
+// 	{
+// 		STOPWATCH.start();
+// 	}
 
-	query_window_geometry();
+// 	query_window_geometry();
 
-	return 0;
-}
+// 	return 0;
+// }
 
-int32_t persistent_handler_2(std::string_view _)
-{
-	std::thread(write_to_uinput2).detach();
+// int32_t persistent_handler_2(std::string_view _)
+// {
+// 	std::thread(write_to_uinput2).detach();
 
-	return 0;
-}
+// 	return 0;
+// }
 
 int32_t query_window_geometry_handler(std::string_view geometry)
 {
