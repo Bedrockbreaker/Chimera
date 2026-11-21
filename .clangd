@@ -5,3 +5,5 @@ InlayHints:
   Designators: Yes
 CompileFlags:
   Add: ["-std=c++26"]
+Documentation:
+  CommentFormat: Doxygen

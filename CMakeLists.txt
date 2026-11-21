@@ -9,7 +9,12 @@ target_compile_features(CPP26 INTERFACE cxx_std_26)
 add_executable(Chimera
 	"${CMAKE_CURRENT_SOURCE_DIR}/src/main.cpp"
 	"${CMAKE_CURRENT_SOURCE_DIR}/src/ScriptHandle.cpp"
-	"${CMAKE_CURRENT_SOURCE_DIR}/src/Stopwatch.cpp"
+	"${CMAKE_CURRENT_SOURCE_DIR}/src/Config.cpp"
+	"${CMAKE_CURRENT_SOURCE_DIR}/src/ChimeraIn.cpp"
+	"${CMAKE_CURRENT_SOURCE_DIR}/src/DevicePathMap.cpp"
+	"${CMAKE_CURRENT_SOURCE_DIR}/src/Program.cpp"
+	"${CMAKE_CURRENT_SOURCE_DIR}/src/Hotkeys/EmergencyExit.cpp"
+	"${CMAKE_CURRENT_SOURCE_DIR}/src/Hotkeys/Test.cpp"
 )
 target_include_directories(Chimera PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/include")
 target_link_libraries(Chimera PUBLIC CPP26)
