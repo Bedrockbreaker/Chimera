@@ -1,40 +1,35 @@
-#include <iostream>
-#include <print>
-
-#include "ChimeraIn.hpp"
+#include "Code.hpp" // DO NOT REMOVE
 #include "Config.hpp"
-#include "Hotkey.hpp"
-#include "Hotkeys/EmergencyExit.hpp"
-#include "Hotkeys/Test.hpp"
+#include "InputAction.hpp"
+#include "InputActions/EmergencyExit.hpp"
+#include "InputActions/Test.hpp"
+#include "InputBindings/InputBindingButton.hpp"
+#include "InputBindings/InputBindingShortcut.hpp"
+#include "InputProcessor.hpp"
 #include "Program.hpp"
 
 int32_t main(int32_t argc, char* argv[])
 {
-	Config							config;
-	std::pair<int32_t, std::string> result = config.Parse(argc, argv);
+	InputBindingShortcut exitShortcut {
+		{ evdev::Code { KEY_LEFTCTRL }, evdev::Code { KEY_ESC } }
+	};
 
-	if (!result.second.empty())
-	{
-		std::println(result.first == 0 ? std::cout : std::cerr, "{}", result.second);
-		return result.first;
-	}
+	InputBindingButton testButton { evdev::Code { KEY_G } };
 
-	std::vector<std::unique_ptr<Hotkey>> hotkeys {};
-	hotkeys.emplace_back(std::make_unique<EmergencyExit>(EmergencyExit {}));
-	hotkeys.emplace_back(std::make_unique<Test>(Test {}));
+	Config config {};
+	config.Parse(argc, argv);
 
-	ChimeraIn input;
-	input.Initialize(config, std::move(hotkeys));
-	std::pair<int32_t, std::string> inputResult = input.StartReadingInput(ChimeraIn::ThreadSpawnBehavior::Detached);
+	IO input = IO::Create(config);
 
-	if (!inputResult.second.empty())
-	{
-		std::println(inputResult.first == 0 ? std::cout : std::cerr, "{}", inputResult.second);
-		return inputResult.first;
-	}
+	std::vector<std::unique_ptr<InputAction>> hotkeys {};
+	hotkeys.emplace_back(std::make_unique<EmergencyExit>(exitShortcut, input));
+	hotkeys.emplace_back(std::make_unique<Test>(testButton, input));
+
+	InputProcessor processor { input };
+	processor.Initialize(config, std::move(hotkeys));
+	processor.StartReadingInput(InputProcessor::ThreadSpawnBehavior::Detached);
 
 	Program::Instance.WaitForQuit();
-	std::pair<int32_t, std::string> exitResult = Program::Instance.GetExit();
-	std::println(exitResult.first == 0 ? std::cout : std::cerr, "{}", exitResult.second);
-	return exitResult.first;
+	std::pair<int32_t, std::string_view> exit = Program::Instance.GetExit();
+	QuitImmediate(exit.first, exit.second);
 }

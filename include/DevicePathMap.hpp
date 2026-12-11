@@ -25,5 +25,5 @@ public:
 	void AddDevice(const DeviceDescription& device);
 
 	/// Get a device by its human-readable name
-	const std::shared_ptr<std::filesystem::path> GetByName(std::string_view name) const;
+	const std::shared_ptr<const std::filesystem::path> GetByName(std::string_view name) const;
 };

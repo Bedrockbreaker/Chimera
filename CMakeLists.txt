@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.15)
-project(Chimera VERSION 1.0.0)
+project(Chimera VERSION 0.1.0)
 
 # Build
 
@@ -10,14 +10,25 @@ add_executable(Chimera
 	"${CMAKE_CURRENT_SOURCE_DIR}/src/main.cpp"
 	"${CMAKE_CURRENT_SOURCE_DIR}/src/ScriptHandle.cpp"
 	"${CMAKE_CURRENT_SOURCE_DIR}/src/Config.cpp"
-	"${CMAKE_CURRENT_SOURCE_DIR}/src/ChimeraIn.cpp"
+	"${CMAKE_CURRENT_SOURCE_DIR}/src/IO.cpp"
+	"${CMAKE_CURRENT_SOURCE_DIR}/src/InputBindings/InputBindingButton.cpp"
+	"${CMAKE_CURRENT_SOURCE_DIR}/src/InputBindings/InputBindingAny.cpp"
+	"${CMAKE_CURRENT_SOURCE_DIR}/src/InputBindings/InputBindingAll.cpp"
+	"${CMAKE_CURRENT_SOURCE_DIR}/src/InputBindings/InputBindingShortcut.cpp"
+	"${CMAKE_CURRENT_SOURCE_DIR}/src/InputProcessor.cpp"
 	"${CMAKE_CURRENT_SOURCE_DIR}/src/DevicePathMap.cpp"
 	"${CMAKE_CURRENT_SOURCE_DIR}/src/Program.cpp"
-	"${CMAKE_CURRENT_SOURCE_DIR}/src/Hotkeys/EmergencyExit.cpp"
-	"${CMAKE_CURRENT_SOURCE_DIR}/src/Hotkeys/Test.cpp"
+	"${CMAKE_CURRENT_SOURCE_DIR}/src/InputAction.cpp"
+	"${CMAKE_CURRENT_SOURCE_DIR}/src/InputActions/EmergencyExit.cpp"
+	"${CMAKE_CURRENT_SOURCE_DIR}/src/InputActions/Test.cpp"
 )
 target_include_directories(Chimera PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/include")
 target_link_libraries(Chimera PUBLIC CPP26)
+
+configure_file(
+	"${CMAKE_CURRENT_SOURCE_DIR}/include/Chimera.hpp.in"
+	"${CMAKE_CURRENT_SOURCE_DIR}/include/Chimera.hpp"
+)
 
 install(TARGETS Chimera DESTINATION bin)
 install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/include DESTINATION .)

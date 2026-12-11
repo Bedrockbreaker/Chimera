@@ -46,3 +46,6 @@ private:
 };
 
 inline Program Program::Instance;
+
+[[noreturn]]
+void QuitImmediate(int32_t exitCode, std::string_view errorMessage);

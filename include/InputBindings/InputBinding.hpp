@@ -1,0 +1,64 @@
+#pragma once
+
+#include <array>
+#include <cstdint>
+#include <functional>
+#include <memory>
+#include <vector>
+
+class InputProcessor;
+class IO;
+struct InputEvent;
+
+enum class InputBindingPhase : uint8_t
+{
+	Waiting,
+
+	Started,
+
+	Active,
+
+	Completed,
+
+	Cancelled
+};
+
+struct InputBinding
+{
+protected:
+	std::array<std::vector<std::function<void()>>, static_cast<uint8_t>(InputBindingPhase::Completed) + 1> Callbacks {};
+
+private:
+	InputBindingPhase Phase = InputBindingPhase::Waiting;
+
+public:
+	InputBinding() {}
+
+	virtual ~InputBinding() = default;
+
+	InputBindingPhase GetPhase() const { return Phase; }
+
+	virtual void Process(const InputEvent& event, std::shared_ptr<IO> input) = 0;
+
+	void AddCallback(InputBindingPhase phase, std::function<void()> callback)
+	{
+		Callbacks[static_cast<uint8_t>(phase)].push_back(callback);
+	}
+
+protected:
+	void SetPhase(InputBindingPhase phase)
+	{
+		if (Phase != phase)
+		{
+			Phase = phase;
+			CallCallbacks(phase);
+		}
+	}
+
+private:
+	void CallCallbacks(InputBindingPhase phase)
+	{
+		for (std::function<void()>& callback : Callbacks[static_cast<uint8_t>(phase)])
+			callback();
+	}
+};
