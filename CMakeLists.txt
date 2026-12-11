@@ -6,24 +6,12 @@ project(Chimera VERSION 0.1.0)
 add_library(CPP26 INTERFACE)
 target_compile_features(CPP26 INTERFACE cxx_std_26)
 
-add_executable(Chimera
-	"${CMAKE_CURRENT_SOURCE_DIR}/src/main.cpp"
-	"${CMAKE_CURRENT_SOURCE_DIR}/src/Program.cpp"
-	"${CMAKE_CURRENT_SOURCE_DIR}/src/Config.cpp"
-	"${CMAKE_CURRENT_SOURCE_DIR}/src/IPC.cpp"
-	"${CMAKE_CURRENT_SOURCE_DIR}/src/ScriptHandle.cpp"
-	"${CMAKE_CURRENT_SOURCE_DIR}/src/InputSystem/IO.cpp"
-	"${CMAKE_CURRENT_SOURCE_DIR}/src/InputSystem/InputProcessor.cpp"
-	"${CMAKE_CURRENT_SOURCE_DIR}/src/InputSystem/DevicePathMap.cpp"
-	"${CMAKE_CURRENT_SOURCE_DIR}/src/InputSystem/InputAction.cpp"
-	"${CMAKE_CURRENT_SOURCE_DIR}/src/InputBindings/InputBindingButton.cpp"
-	"${CMAKE_CURRENT_SOURCE_DIR}/src/InputBindings/InputBindingAny.cpp"
-	"${CMAKE_CURRENT_SOURCE_DIR}/src/InputBindings/InputBindingAll.cpp"
-	"${CMAKE_CURRENT_SOURCE_DIR}/src/InputBindings/InputBindingShortcut.cpp"
-	"${CMAKE_CURRENT_SOURCE_DIR}/src/InputActions/EmergencyExit.cpp"
-	"${CMAKE_CURRENT_SOURCE_DIR}/src/InputActions/Test.cpp"
-)
+add_executable(Chimera)
+
+file(GLOB CHIMERA_SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/**/*.cpp")
+target_sources(Chimera PRIVATE ${CHIMERA_SOURCES})
 target_include_directories(Chimera PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/include")
+
 target_link_libraries(Chimera PUBLIC CPP26)
 
 configure_file(
