@@ -6,6 +6,7 @@
 #include "InputSystem/Code.hpp" // DO NOT REMOVE
 #include "InputSystem/InputAction.hpp"
 #include "InputSystem/InputProcessor.hpp"
+#include "IPC.hpp"
 #include "Program.hpp"
 
 int32_t main(int32_t argc, char* argv[])
@@ -28,6 +29,9 @@ int32_t main(int32_t argc, char* argv[])
 	InputProcessor processor { input };
 	processor.Initialize(config, std::move(hotkeys));
 	processor.StartReadingInput(InputProcessor::ThreadSpawnBehavior::Detached);
+
+	IPC ipc {};
+	ipc.StartServer();
 
 	Program::Instance.WaitForQuit();
 	std::pair<int32_t, std::string_view> exit = Program::Instance.GetExit();
