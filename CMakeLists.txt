@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.15)
+cmake_minimum_required(VERSION 3.22)
 project(Chimera VERSION 0.1.0)
 
 # Build
@@ -10,6 +10,7 @@ add_executable(Chimera
 	"${CMAKE_CURRENT_SOURCE_DIR}/src/main.cpp"
 	"${CMAKE_CURRENT_SOURCE_DIR}/src/Program.cpp"
 	"${CMAKE_CURRENT_SOURCE_DIR}/src/Config.cpp"
+	"${CMAKE_CURRENT_SOURCE_DIR}/src/IPC.cpp"
 	"${CMAKE_CURRENT_SOURCE_DIR}/src/ScriptHandle.cpp"
 	"${CMAKE_CURRENT_SOURCE_DIR}/src/InputSystem/IO.cpp"
 	"${CMAKE_CURRENT_SOURCE_DIR}/src/InputSystem/InputProcessor.cpp"
@@ -33,6 +34,7 @@ configure_file(
 install(TARGETS Chimera DESTINATION bin)
 install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/include DESTINATION .)
 install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/LICENSE DESTINATION .)
+install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/assets DESTINATION .)
 
 include(FindPkgConfig)
 
@@ -88,12 +90,21 @@ target_include_directories(Chimera PRIVATE "${DBUS_GENERATED_DIR}")
 
 include(InstallRequiredSystemLibraries)
 set(CPACK_RESOURCE_FILE_LICENSE "${CMAKE_CURRENT_SOURCE_DIR}/LICENSE")
+set(CPACK_RESOURCE_FILE_README "${CMAKE_CURRENT_SOURCE_DIR}/README.md")
 set(CPACK_PACKAGE_VERSION_MAJOR "${Chimera_VERSION_MAJOR}")
 set(CPACK_PACKAGE_VERSION_MINOR "${Chimera_VERSION_MINOR}")
 set(CPACK_PACKAGE_VERSION_PATCH "${Chimera_VERSION_PATCH}")
 set(CPACK_SOURCE_IGNORE_FILES "/.vscode/;/build/;/dist/;${CPACK_SOURCE_IGNORE_FILES}")
 set(CPACK_PACKAGE_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/dist")
-set(CPACK_SOURCE_GENERATOR "ZIP")
-set(CPACK_GENERATOR "ZIP")
+set(CPACK_PACKAGE_CONTACT "https://github.com/Bedrockbreaker")
+set(CMAKE_PROJECT_HOMEPAGE_URL "https://github.com/Bedrockbreaker/Chimera")
+set(CPACK_PACKAGE_DESCRIPTION "An AHK-inspired input system for building shortcuts, macros, and automations.")
+
+set(CPACK_SOURCE_GENERATOR "TXZ")
+
+set(CPACK_GENERATOR "DEB")
+set(CPACK_DEBIAN_FILE_NAME "DEB-DEFAULT")
+set(CPACK_DEBIAN_PACKAGE_SECTION "devel")
+set(CPACK_DEBIAN_COMPRESSION_TYPE "zstd")
 
 include(CPack)
