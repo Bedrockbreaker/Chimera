@@ -2,7 +2,7 @@
 
 #include <linux/input-event-codes.h>
 
-#include "InputAction.hpp"
+#include "InputSystem/InputAction.hpp"
 
 class EmergencyExit : public InputAction
 {

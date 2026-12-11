@@ -8,17 +8,17 @@ target_compile_features(CPP26 INTERFACE cxx_std_26)
 
 add_executable(Chimera
 	"${CMAKE_CURRENT_SOURCE_DIR}/src/main.cpp"
-	"${CMAKE_CURRENT_SOURCE_DIR}/src/ScriptHandle.cpp"
+	"${CMAKE_CURRENT_SOURCE_DIR}/src/Program.cpp"
 	"${CMAKE_CURRENT_SOURCE_DIR}/src/Config.cpp"
-	"${CMAKE_CURRENT_SOURCE_DIR}/src/IO.cpp"
+	"${CMAKE_CURRENT_SOURCE_DIR}/src/ScriptHandle.cpp"
+	"${CMAKE_CURRENT_SOURCE_DIR}/src/InputSystem/IO.cpp"
+	"${CMAKE_CURRENT_SOURCE_DIR}/src/InputSystem/InputProcessor.cpp"
+	"${CMAKE_CURRENT_SOURCE_DIR}/src/InputSystem/DevicePathMap.cpp"
+	"${CMAKE_CURRENT_SOURCE_DIR}/src/InputSystem/InputAction.cpp"
 	"${CMAKE_CURRENT_SOURCE_DIR}/src/InputBindings/InputBindingButton.cpp"
 	"${CMAKE_CURRENT_SOURCE_DIR}/src/InputBindings/InputBindingAny.cpp"
 	"${CMAKE_CURRENT_SOURCE_DIR}/src/InputBindings/InputBindingAll.cpp"
 	"${CMAKE_CURRENT_SOURCE_DIR}/src/InputBindings/InputBindingShortcut.cpp"
-	"${CMAKE_CURRENT_SOURCE_DIR}/src/InputProcessor.cpp"
-	"${CMAKE_CURRENT_SOURCE_DIR}/src/DevicePathMap.cpp"
-	"${CMAKE_CURRENT_SOURCE_DIR}/src/Program.cpp"
-	"${CMAKE_CURRENT_SOURCE_DIR}/src/InputAction.cpp"
 	"${CMAKE_CURRENT_SOURCE_DIR}/src/InputActions/EmergencyExit.cpp"
 	"${CMAKE_CURRENT_SOURCE_DIR}/src/InputActions/Test.cpp"
 )

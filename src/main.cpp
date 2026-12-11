@@ -1,11 +1,11 @@
-#include "Code.hpp" // DO NOT REMOVE
 #include "Config.hpp"
-#include "InputAction.hpp"
 #include "InputActions/EmergencyExit.hpp"
 #include "InputActions/Test.hpp"
 #include "InputBindings/InputBindingButton.hpp"
 #include "InputBindings/InputBindingShortcut.hpp"
-#include "InputProcessor.hpp"
+#include "InputSystem/Code.hpp" // DO NOT REMOVE
+#include "InputSystem/InputAction.hpp"
+#include "InputSystem/InputProcessor.hpp"
 #include "Program.hpp"
 
 int32_t main(int32_t argc, char* argv[])

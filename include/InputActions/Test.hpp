@@ -2,7 +2,7 @@
 
 #include <linux/input-event-codes.h>
 
-#include "InputAction.hpp"
+#include "InputSystem/InputAction.hpp"
 
 struct Test : public InputAction
 {

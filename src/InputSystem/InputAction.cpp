@@ -1,4 +1,4 @@
-#include "InputAction.hpp"
+#include "InputSystem/InputAction.hpp"
 
 #include "InputBindings/InputBinding.hpp"
 

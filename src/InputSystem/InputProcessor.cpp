@@ -1,4 +1,4 @@
-#include "InputProcessor.hpp"
+#include "InputSystem/InputProcessor.hpp"
 
 #include <libevdev/libevdev.h>
 #include <libevdevxx/Code.hpp>

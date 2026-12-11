@@ -1,12 +1,12 @@
-#include "IO.hpp"
+#include "InputSystem/IO.hpp"
 
 #include <fstream>
 #include <libevdevxx/evdevxx.hpp>
 #include <udev++.hpp>
 
 #include "Config.hpp"
-#include "DeviceDescription.hpp"
-#include "DevicePathMap.hpp"
+#include "InputSystem/DeviceDescription.hpp"
+#include "InputSystem/DevicePathMap.hpp"
 #include "Program.hpp"
 
 IO IO::Create(const Config& config)

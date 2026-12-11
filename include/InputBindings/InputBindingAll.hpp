@@ -3,7 +3,7 @@
 #include <memory>
 
 #include "InputBinding.hpp"
-#include "InputEvent.hpp"
+#include "InputSystem/InputEvent.hpp"
 
 struct InputBindingAll : public InputBinding
 {

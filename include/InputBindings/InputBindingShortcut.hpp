@@ -5,7 +5,7 @@
 
 #include "InputBindings/InputBinding.hpp"
 #include "InputBindings/InputBindingAll.hpp"
-#include "KeyBitmask.hpp"
+#include "InputSystem/KeyBitmask.hpp"
 
 struct InputBindingShortcut : public InputBinding
 {

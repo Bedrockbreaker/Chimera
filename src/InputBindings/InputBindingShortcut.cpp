@@ -3,10 +3,10 @@
 #include <linux/input-event-codes.h>
 #include <memory>
 
-#include "Code.hpp" // DO NOT REMOVE
 #include "InputBindings/InputBindingAny.hpp"
 #include "InputBindings/InputBindingButton.hpp"
-#include "IO.hpp"
+#include "InputSystem/Code.hpp" // DO NOT REMOVE
+#include "InputSystem/IO.hpp"
 
 InputBindingShortcut::InputBindingShortcut(
 	const std::unordered_set<evdev::Code, std::hash<evdev::Code>>& keys, bool bStrict, bool bFuzzyModifiers)

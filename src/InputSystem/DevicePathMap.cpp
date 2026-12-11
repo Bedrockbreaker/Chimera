@@ -1,5 +1,5 @@
-#include "DevicePathMap.hpp"
-#include "DeviceDescription.hpp"
+#include "InputSystem/DevicePathMap.hpp"
+#include "InputSystem/DeviceDescription.hpp"
 
 #include <udev++/device.hpp>
 

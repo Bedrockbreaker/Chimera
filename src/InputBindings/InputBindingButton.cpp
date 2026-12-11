@@ -1,6 +1,6 @@
 #include "InputBindings/InputBindingButton.hpp"
 
-#include "InputEvent.hpp"
+#include "InputSystem/InputEvent.hpp"
 
 void InputBindingButton::Process(const InputEvent& event, std::shared_ptr<IO> input)
 {
