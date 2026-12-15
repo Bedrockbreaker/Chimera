@@ -1,11 +1,12 @@
+#include "Core/Config.hpp"
+
 #include <format>
 #include <fstream>
 #include <string>
 #include <unordered_map>
 
-#include "Chimera.hpp"
-#include "Config.hpp"
-#include "Program.hpp"
+#include "Core/Chimera.hpp"
+#include "Core/Program.hpp"
 
 constexpr std::string GetHelp(std::string_view programName)
 {

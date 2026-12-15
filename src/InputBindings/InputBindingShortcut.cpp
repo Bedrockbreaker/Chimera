@@ -12,9 +12,12 @@ InputBindingShortcut::InputBindingShortcut(
 	const std::unordered_set<evdev::Code, std::hash<evdev::Code>>& keys, bool bStrict, bool bFuzzyModifiers)
 {
 	std::vector<std::shared_ptr<InputBinding>> bindings {};
+	SuppressedKeys.reserve(keys.size());
 
 	for (const evdev::Code& keyCode : keys)
 	{
+		SuppressedKeys.emplace_back(keyCode);
+
 		if (!bFuzzyModifiers)
 		{
 			bindings.emplace_back(std::make_shared<InputBindingButton>(keyCode));
@@ -106,9 +109,14 @@ void InputBindingShortcut::Process(const InputEvent& event, std::shared_ptr<IO> 
 			if (bRestrictedKeysSatisfied)
 			{
 				if (shortcutPhase == InputBindingPhase::Active)
+				{
+					SetShortcutSuppressed(true, input);
 					SetPhase(InputBindingPhase::Active);
+				}
 				else if (shortcutPhase == InputBindingPhase::Started)
+				{
 					SetPhase(InputBindingPhase::Started);
+				}
 			}
 			break;
 		case InputBindingPhase::Started:
@@ -119,12 +127,14 @@ void InputBindingShortcut::Process(const InputEvent& event, std::shared_ptr<IO> 
 			}
 			else if (bRestrictedKeysSatisfied && shortcutPhase == InputBindingPhase::Active)
 			{
+				SetShortcutSuppressed(true, input);
 				SetPhase(InputBindingPhase::Active);
 			}
 			break;
 		case InputBindingPhase::Active:
 			if (!bRestrictedKeysSatisfied || shortcutPhase == InputBindingPhase::Waiting)
 			{
+				SetShortcutSuppressed(false, input);
 				SetPhase(InputBindingPhase::Completed);
 
 				if (bRestrictedKeysSatisfied && shortcutPhase == InputBindingPhase::Started)
@@ -138,4 +148,10 @@ void InputBindingShortcut::Process(const InputEvent& event, std::shared_ptr<IO> 
 			// Should never happen
 			break;
 	}
+}
+
+void InputBindingShortcut::SetShortcutSuppressed(bool bSuppressed, std::shared_ptr<IO> input)
+{
+	for (evdev::Code keyCode : SuppressedKeys)
+		input->SetSuppressPhysicalKey(keyCode, bSuppressed);
 }

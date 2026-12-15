@@ -4,7 +4,7 @@
 #include <libevdevxx/evdevxx.hpp>
 #include <linux/input-event-codes.h>
 
-#include "Debug.hpp"
+#include "Core/Debug.hpp"
 
 constexpr uint16_t CODE_MAX = SYN_MAX /* + KEY_MAX */ + REL_MAX /* + ABS_MAX */ + MSC_MAX /* + SW_MAX */ + LED_MAX
 	+ SND_MAX /* + REP_MAX + FF_MAX + FF_STATUS_MAX */;

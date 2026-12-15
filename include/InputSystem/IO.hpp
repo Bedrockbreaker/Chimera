@@ -2,7 +2,7 @@
 
 #include <libevdevxx/evdevxx.hpp>
 
-#include "DeviceState.hpp"
+#include "InputSystem/DeviceState.hpp"
 
 class Config;
 struct DevicePathMap;

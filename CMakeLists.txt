@@ -15,8 +15,8 @@ target_include_directories(Chimera PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/include"
 target_link_libraries(Chimera PUBLIC CPP26)
 
 configure_file(
-	"${CMAKE_CURRENT_SOURCE_DIR}/include/Chimera.hpp.in"
-	"${CMAKE_CURRENT_SOURCE_DIR}/include/Chimera.hpp"
+	"${CMAKE_CURRENT_SOURCE_DIR}/include/Core/Chimera.hpp.in"
+	"${CMAKE_CURRENT_SOURCE_DIR}/include/Core/Chimera.hpp"
 )
 
 install(TARGETS Chimera DESTINATION bin)

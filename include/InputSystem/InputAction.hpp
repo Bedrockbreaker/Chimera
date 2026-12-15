@@ -5,8 +5,9 @@
 #include <string>
 #include <vector>
 
-#include "InputEvent.hpp"
-#include "IO.hpp"
+#include "Core/IPC.hpp"
+#include "InputSystem/InputEvent.hpp"
+#include "InputSystem/IO.hpp"
 
 class InputProcessor;
 class ReadOnlyPhysicalState;
@@ -22,11 +23,14 @@ protected:
 
 	std::shared_ptr<IO> Input;
 
+	std::shared_ptr<IPC> Comms;
+
 public:
-	constexpr InputAction(const std::string_view name, InputBinding& binding, IO& input)
+	constexpr InputAction(const std::string_view name, InputBinding& binding, IO& input, IPC& ipc)
 		: ConfigName(name),
 		  Binding(std::shared_ptr<InputBinding>(&binding)),
-		  Input(std::shared_ptr<IO>(&input))
+		  Input(std::shared_ptr<IO>(&input)),
+		  Comms(std::shared_ptr<IPC>(&ipc))
 	{
 	}
 

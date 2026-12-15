@@ -5,7 +5,7 @@
 #include <print>
 #include <string_view>
 
-#include "Program.hpp"
+#include "Core/Program.hpp"
 
 inline void __Assert(bool bCondition, std::string_view message = "", bool bBreak = true, bool bQuit = true)
 {

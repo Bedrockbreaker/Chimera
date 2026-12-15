@@ -7,7 +7,7 @@
 struct Test : public InputAction
 {
 public:
-	Test(InputBinding& binding, IO& input) : InputAction("Test", binding, input) {}
+	Test(InputBinding& binding, IO& input, IPC& ipc) : InputAction("Test", binding, input, ipc) {}
 
 	void Initialize() override;
 

@@ -1,4 +1,4 @@
-#include "Program.hpp"
+#include "Core/Program.hpp"
 
 #include <iostream>
 #include <print>
@@ -36,6 +36,7 @@ void Program::Quit(int32_t exitCode, std::string_view errorMessage)
 
 void Program::AddThreadToWait(std::thread&& thread)
 {
+	std::println(std::cout, "Thread {} added to wait list.", thread.native_handle());
 	WaitThreads.push_back(std::move(thread));
 }
 
@@ -46,7 +47,10 @@ void Program::Wait()
 	bRunning = false;
 
 	for (std::thread& thread : WaitThreads)
+	{
+		std::println(std::cout, "Thread {} waiting to join...", thread.native_handle());
 		thread.join();
+	}
 
 	WaitThreads.clear();
 }

@@ -6,8 +6,8 @@
 #include <linux/input-event-codes.h>
 #include <thread>
 
+#include "Core/Program.hpp"
 #include "InputBindings/InputBinding.hpp"
-#include "Program.hpp"
 
 void EmergencyExit::Initialize()
 {

@@ -7,7 +7,10 @@
 class EmergencyExit : public InputAction
 {
 public:
-	constexpr EmergencyExit(InputBinding& binding, IO& input) : InputAction("Emergency Exit", binding, input) {}
+	constexpr EmergencyExit(InputBinding& binding, IO& input, IPC& ipc)
+		: InputAction("Emergency Exit", binding, input, ipc)
+	{
+	}
 
 	void Initialize() override;
 

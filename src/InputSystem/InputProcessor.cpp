@@ -8,8 +8,8 @@
 #include <sys/epoll.h>
 #include <udev++/enumerate.hpp>
 
-#include "Config.hpp"
-#include "Program.hpp"
+#include "Core/Config.hpp"
+#include "Core/Program.hpp"
 
 InputProcessor::~InputProcessor()
 {

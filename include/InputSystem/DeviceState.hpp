@@ -1,7 +1,7 @@
 #pragma once
 
-#include "CodeMap.hpp"
-#include "KeyBitmask.hpp"
+#include "InputSystem/CodeMap.hpp"
+#include "InputSystem/KeyBitmask.hpp"
 
 struct DeviceState
 {

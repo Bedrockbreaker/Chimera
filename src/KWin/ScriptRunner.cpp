@@ -1,0 +1,51 @@
+#include "KWin/ScriptRunner.hpp"
+
+#include <dbus-cxx.h>
+
+#include "Core/Program.hpp"
+#include "Core/ScriptHandle.hpp"
+#include "GetHoveredWindow.hpp"
+#include "KWin/Template.hpp"
+#include "KWinScriptingProxy.h"
+
+void ScriptRunner::Initialize()
+{
+	KWinScriptingObject = KWin::KWinScriptingProxy::create(Connection);
+	KWinScriptingInterface = KWinScriptingObject->getorg_kde_kwin_ScriptingInterface();
+}
+
+void ScriptRunner::GetHoveredWinow(std::function<void(int32_t, int32_t)> callback)
+{
+	std::pair<std::filesystem::path, std::string> fileAndId = Template::CreateScript(GET_HOVERED_WINDOW);
+	ScriptHandle&								  handle = LoadScript(fileAndId.first, fileAndId.second);
+
+	handle.Run(Connection, callback);
+}
+
+ScriptHandle& ScriptRunner::LoadScript(std::filesystem::path file, std::string_view scriptId)
+{
+	int32_t firstUnusedIndex = -1;
+	for (int32_t i = 0; i < ActiveScripts.size(); i++)
+	{
+		if (ActiveScripts[i].IsValid()) continue;
+		firstUnusedIndex = i;
+		break;
+	}
+
+	if (firstUnusedIndex == -1)
+	{
+		ActiveScripts.emplace_back(KWinScriptingInterface, file, scriptId);
+		firstUnusedIndex = ActiveScripts.size() - 1;
+	}
+	else
+	{
+		ActiveScripts[firstUnusedIndex].Reuse(file, scriptId);
+	}
+
+	ScriptHandle& handle = ActiveScripts[firstUnusedIndex];
+
+	int32_t kwinId = handle.Load();
+	if (kwinId == -1) QuitImmediate(6, "Script failed to gain kwin id.");
+
+	return handle;
+}

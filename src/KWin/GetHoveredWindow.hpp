@@ -1,0 +1,23 @@
+#pragma once
+
+#include <string_view>
+
+constexpr std::string_view GET_HOVERED_WINDOW = R"(
+function GetMainWindowAt(point) {
+	// result is already sorted, from top to bottom of window stack.
+	const windows = workspace.windowAt(point, -1);
+
+	for (let i = 0; i < windows.length; i++) {
+		const window = windows[i];
+		if (window.normalWindow && window.resourceClass !== "") return window;
+	}
+
+	return undefined;
+}
+
+const cursorPos = workspace.cursorPos;
+const window = GetMainWindowAt(cursorPos);
+
+console.log({ cursorPos, window });
+Reply(cursorPos.x, cursorPos.y);
+)";

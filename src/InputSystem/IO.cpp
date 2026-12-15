@@ -4,10 +4,10 @@
 #include <libevdevxx/evdevxx.hpp>
 #include <udev++.hpp>
 
-#include "Config.hpp"
+#include "Core/Config.hpp"
+#include "Core/Program.hpp"
 #include "InputSystem/DeviceDescription.hpp"
 #include "InputSystem/DevicePathMap.hpp"
-#include "Program.hpp"
 
 IO IO::Create(const Config& config)
 {

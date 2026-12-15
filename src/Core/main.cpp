@@ -1,4 +1,7 @@
-#include "Config.hpp"
+#include "Core/Config.hpp"
+#include "Core/IPC.hpp"
+#include "Core/Program.hpp"
+#include "InputActions/Context.hpp"
 #include "InputActions/EmergencyExit.hpp"
 #include "InputActions/Test.hpp"
 #include "InputBindings/InputBindingButton.hpp"
@@ -6,13 +9,14 @@
 #include "InputSystem/Code.hpp" // DO NOT REMOVE
 #include "InputSystem/InputAction.hpp"
 #include "InputSystem/InputProcessor.hpp"
-#include "IPC.hpp"
-#include "Program.hpp"
 
 int32_t main(int32_t argc, char* argv[])
 {
 	InputBindingShortcut exitShortcut {
 		{ evdev::Code { KEY_LEFTCTRL }, evdev::Code { KEY_ESC } }
+	};
+	InputBindingShortcut contextShortcut {
+		{ evdev::Code { KEY_LEFTCTRL }, evdev::Code { KEY_DOT } }
 	};
 
 	InputBindingButton testButton { evdev::Code { KEY_G } };
@@ -22,16 +26,17 @@ int32_t main(int32_t argc, char* argv[])
 
 	IO input = IO::Create(config);
 
+	IPC ipc {};
+	ipc.StartServer();
+
 	std::vector<std::unique_ptr<InputAction>> hotkeys {};
-	hotkeys.emplace_back(std::make_unique<EmergencyExit>(exitShortcut, input));
-	hotkeys.emplace_back(std::make_unique<Test>(testButton, input));
+	hotkeys.emplace_back(std::make_unique<EmergencyExit>(exitShortcut, input, ipc));
+	hotkeys.emplace_back(std::make_unique<Context>(contextShortcut, input, ipc));
+	hotkeys.emplace_back(std::make_unique<Test>(testButton, input, ipc));
 
 	InputProcessor processor { input };
 	processor.Initialize(config, std::move(hotkeys));
 	processor.StartReadingInput(InputProcessor::ThreadSpawnBehavior::Detached);
-
-	IPC ipc {};
-	ipc.StartServer();
 
 	Program::Instance.WaitForQuit();
 	std::pair<int32_t, std::string_view> exit = Program::Instance.GetExit();
