@@ -16,8 +16,14 @@ function GetMainWindowAt(point) {
 }
 
 const cursorPos = workspace.cursorPos;
-const window = GetMainWindowAt(cursorPos);
+const window = GetMainWindowAt(cursorPos) ?? {
+	internalId: "{00000000-0000-0000-0000-000000000000}",
+	x: -1,
+	y: -1,
+	width: -1,
+	height: -1,
+	resourceClass: ""
+};
 
-console.log({ cursorPos, window });
-Reply(cursorPos.x, cursorPos.y);
+Reply(cursorPos.x, cursorPos.y, window.internalId.toString(), window.x, window.y, window.width, window.height, window.resourceClass);
 )";

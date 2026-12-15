@@ -4,8 +4,10 @@
 
 #include "Core/Program.hpp"
 #include "Core/ScriptHandle.hpp"
+#include "GetActiveWindow.hpp"
 #include "GetHoveredWindow.hpp"
 #include "KWin/Template.hpp"
+#include "KWin/Types.hpp"
 #include "KWinScriptingProxy.h"
 
 void ScriptRunner::Initialize()
@@ -14,7 +16,15 @@ void ScriptRunner::Initialize()
 	KWinScriptingInterface = KWinScriptingObject->getorg_kde_kwin_ScriptingInterface();
 }
 
-void ScriptRunner::GetHoveredWinow(std::function<void(int32_t, int32_t)> callback)
+void ScriptRunner::GetActiveWindow(std::function<KWin::GetWindowT> callback)
+{
+	std::pair<std::filesystem::path, std::string> fileAndId = Template::CreateScript(GET_ACTIVE_WINDOW);
+	ScriptHandle&								  handle = LoadScript(fileAndId.first, fileAndId.second);
+
+	handle.Run(Connection, callback);
+}
+
+void ScriptRunner::GetHoveredWindow(std::function<KWin::GetWindowT> callback)
 {
 	std::pair<std::filesystem::path, std::string> fileAndId = Template::CreateScript(GET_HOVERED_WINDOW);
 	ScriptHandle&								  handle = LoadScript(fileAndId.first, fileAndId.second);

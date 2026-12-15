@@ -1,10 +1,10 @@
 #pragma once
 
-#include <cstdint>
 #include <dbus-cxx.h>
 #include <functional>
 
 #include "Core/ScriptHandle.hpp"
+#include "KWin/Types.hpp"
 #include "KWinScriptingProxy.h"
 #include "org_kde_kwin_ScriptingProxy.h"
 
@@ -24,7 +24,11 @@ public:
 
 	void Initialize();
 
-	void GetHoveredWinow(std::function<void(int32_t, int32_t)> callback);
+	/// Query KWin about the active window.
+	void GetActiveWindow(std::function<KWin::GetWindowT> callback);
+
+	/// Query KWin about the top-most main window that the mouse is over.
+	void GetHoveredWindow(std::function<KWin::GetWindowT> callback);
 
 private:
 	ScriptHandle& LoadScript(std::filesystem::path file, std::string_view scriptId);

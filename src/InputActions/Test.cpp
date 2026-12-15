@@ -13,6 +13,6 @@ void Test::Execute()
 {
 	std::println(std::cout, "Test");
 
-	Input->WriteKeyUpDown(evdev::Code { KEY_ENTER });
-	Input->FlushOutput();
+	// Input->WriteKeyUpDown(evdev::Code { KEY_ENTER });
+	// Input->FlushOutput();
 }
