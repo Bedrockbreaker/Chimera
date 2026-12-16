@@ -100,7 +100,7 @@ void InputBindingShortcut::Process(const InputEvent& event, std::shared_ptr<IO> 
 {
 	Shortcut.Process(event, input);
 
-	InputBindingPhase shortcutPhase = Shortcut.GetPhase();
+	InputBindingPhase allBindingsPhase = Shortcut.GetPhase();
 	bool			  bRestrictedKeysSatisfied = !(input->GetAggregatedPhysicalKeymask() & RestrictedKeys);
 
 	switch (GetPhase())
@@ -108,36 +108,37 @@ void InputBindingShortcut::Process(const InputEvent& event, std::shared_ptr<IO> 
 		case InputBindingPhase::Waiting:
 			if (bRestrictedKeysSatisfied)
 			{
-				if (shortcutPhase == InputBindingPhase::Active)
+				if (allBindingsPhase == InputBindingPhase::Active)
 				{
 					SetShortcutSuppressed(true, input);
 					SetPhase(InputBindingPhase::Active);
 				}
-				else if (shortcutPhase == InputBindingPhase::Started)
+				else if (allBindingsPhase == InputBindingPhase::Started)
 				{
 					SetPhase(InputBindingPhase::Started);
 				}
 			}
 			break;
 		case InputBindingPhase::Started:
-			if (!bRestrictedKeysSatisfied || shortcutPhase == InputBindingPhase::Waiting)
+			if (!bRestrictedKeysSatisfied || allBindingsPhase == InputBindingPhase::Waiting)
 			{
 				SetPhase(InputBindingPhase::Cancelled);
 				SetPhase(InputBindingPhase::Waiting);
 			}
-			else if (bRestrictedKeysSatisfied && shortcutPhase == InputBindingPhase::Active)
+			else if (bRestrictedKeysSatisfied && allBindingsPhase == InputBindingPhase::Active)
 			{
 				SetShortcutSuppressed(true, input);
 				SetPhase(InputBindingPhase::Active);
 			}
 			break;
 		case InputBindingPhase::Active:
-			if (!bRestrictedKeysSatisfied || shortcutPhase == InputBindingPhase::Waiting)
+			if (!bRestrictedKeysSatisfied || allBindingsPhase == InputBindingPhase::Waiting
+				|| allBindingsPhase == InputBindingPhase::Started)
 			{
 				SetShortcutSuppressed(false, input);
 				SetPhase(InputBindingPhase::Completed);
 
-				if (bRestrictedKeysSatisfied && shortcutPhase == InputBindingPhase::Started)
+				if (bRestrictedKeysSatisfied && allBindingsPhase == InputBindingPhase::Started)
 					SetPhase(InputBindingPhase::Started);
 				else
 					SetPhase(InputBindingPhase::Waiting);

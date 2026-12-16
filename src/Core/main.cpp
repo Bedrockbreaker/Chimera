@@ -6,6 +6,7 @@
 // #include "InputActions/Test.hpp"
 #include "InputActions/UniversalClose.hpp"
 // #include "InputBindings/InputBindingButton.hpp"
+#include "InputBindings/InputBindingButton.hpp"
 #include "InputBindings/InputBindingShortcut.hpp"
 #include "InputSystem/Code.hpp" // DO NOT REMOVE
 #include "InputSystem/InputAction.hpp"
@@ -22,6 +23,7 @@ int32_t main(int32_t argc, char* argv[])
 	InputBindingShortcut universalCloseShortcut {
 		{ evdev::Code { BTN_SIDE }, evdev::Code { BTN_MIDDLE } }
 	};
+	InputBindingButton browserBackButton(evdev::Code { BTN_SIDE });
 
 	// InputBindingButton testButton { evdev::Code { KEY_G } };
 
@@ -36,7 +38,7 @@ int32_t main(int32_t argc, char* argv[])
 	std::vector<std::unique_ptr<InputAction>> hotkeys {};
 	hotkeys.emplace_back(std::make_unique<EmergencyExit>(exitShortcut, input, ipc));
 	hotkeys.emplace_back(std::make_unique<Context>(contextShortcut, input, ipc));
-	hotkeys.emplace_back(std::make_unique<UniversalClose>(universalCloseShortcut, input, ipc));
+	hotkeys.emplace_back(std::make_unique<UniversalClose>(universalCloseShortcut, browserBackButton, input, ipc));
 	// hotkeys.emplace_back(std::make_unique<Test>(testButton, input, ipc));
 
 	InputProcessor processor { input };
