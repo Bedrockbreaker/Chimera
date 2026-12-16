@@ -30,6 +30,12 @@ public:
 	/// Query KWin about the top-most main window that the mouse is over.
 	void GetHoveredWindow(std::function<KWin::GetWindowT> callback);
 
+	/// Activate the top-most main window the mouse is over, then return its info.
+	void ActivateAndGetHoveredWindow(std::function<KWin::GetWindowT> callback);
+
+	/// Close the active window.
+	void CloseActiveWindow(std::function<void()> callback = nullptr);
+
 private:
 	ScriptHandle& LoadScript(std::filesystem::path file, std::string_view scriptId);
 };

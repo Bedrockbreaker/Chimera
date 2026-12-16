@@ -85,8 +85,8 @@ public:
 	{
 		for (evdev::Code keyCode : keyCodes)
 			Write(keyCode, true);
-		for (evdev::Code keyCode : keyCodes)
-			Write(keyCode, false);
+		for (int32_t i = keyCodes.size() - 1; i >= 0; i--)
+			Write(keyCodes[i], false);
 	}
 
 	inline void WriteKeyUpDown(evdev::Code keyCode)

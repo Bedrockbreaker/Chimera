@@ -12,7 +12,4 @@ public:
 	void Initialize() override;
 
 	void Execute() override;
-
-private:
-	void CallbackReceived(int32_t foo, int32_t bar);
 };

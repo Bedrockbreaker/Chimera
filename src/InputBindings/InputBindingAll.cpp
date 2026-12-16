@@ -1,4 +1,5 @@
 #include "InputBindings/InputBindingAll.hpp"
+#include "InputBindings/InputBinding.hpp"
 
 void InputBindingAll::Process(const InputEvent& event, std::shared_ptr<IO> input)
 {
@@ -17,7 +18,10 @@ void InputBindingAll::Process(const InputEvent& event, std::shared_ptr<IO> input
 			{
 				SetPhase(InputBindingPhase::Active);
 			}
-			else if (ChildPhaseCounts[static_cast<uint8_t>(InputBindingPhase::Started)] > 0)
+			else if (
+				ChildPhaseCounts[static_cast<uint8_t>(InputBindingPhase::Started)]
+					+ ChildPhaseCounts[static_cast<uint8_t>(InputBindingPhase::Active)]
+				> 0)
 			{
 				SetPhase(InputBindingPhase::Started);
 			}
@@ -27,7 +31,10 @@ void InputBindingAll::Process(const InputEvent& event, std::shared_ptr<IO> input
 			{
 				SetPhase(InputBindingPhase::Active);
 			}
-			else if (ChildPhaseCounts[static_cast<uint8_t>(InputBindingPhase::Started)] == 0)
+			else if (
+				ChildPhaseCounts[static_cast<uint8_t>(InputBindingPhase::Started)]
+					+ ChildPhaseCounts[static_cast<uint8_t>(InputBindingPhase::Active)]
+				== 0)
 			{
 				SetPhase(InputBindingPhase::Cancelled);
 				SetPhase(InputBindingPhase::Waiting);
@@ -38,7 +45,9 @@ void InputBindingAll::Process(const InputEvent& event, std::shared_ptr<IO> input
 			{
 				SetPhase(InputBindingPhase::Completed);
 
-				if (ChildPhaseCounts[static_cast<uint8_t>(InputBindingPhase::Started)] > 0)
+				if (ChildPhaseCounts[static_cast<uint8_t>(InputBindingPhase::Started)]
+						+ ChildPhaseCounts[static_cast<uint8_t>(InputBindingPhase::Active)]
+					> 0)
 				{
 					SetPhase(InputBindingPhase::Started);
 				}
@@ -50,6 +59,7 @@ void InputBindingAll::Process(const InputEvent& event, std::shared_ptr<IO> input
 			break;
 		case InputBindingPhase::Completed:
 		case InputBindingPhase::Cancelled:
+		case InputBindingPhase::LastEnum:
 			// Should never happen
 			break;
 	}

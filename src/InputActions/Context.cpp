@@ -43,5 +43,3 @@ void Context::Execute()
 		Input->FlushOutput();
 	});
 }
-
-void Context::CallbackReceived(int32_t foo, int32_t bar) {}

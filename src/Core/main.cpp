@@ -3,8 +3,9 @@
 #include "Core/Program.hpp"
 #include "InputActions/Context.hpp"
 #include "InputActions/EmergencyExit.hpp"
-#include "InputActions/Test.hpp"
-#include "InputBindings/InputBindingButton.hpp"
+// #include "InputActions/Test.hpp"
+#include "InputActions/UniversalClose.hpp"
+// #include "InputBindings/InputBindingButton.hpp"
 #include "InputBindings/InputBindingShortcut.hpp"
 #include "InputSystem/Code.hpp" // DO NOT REMOVE
 #include "InputSystem/InputAction.hpp"
@@ -18,8 +19,11 @@ int32_t main(int32_t argc, char* argv[])
 	InputBindingShortcut contextShortcut {
 		{ evdev::Code { KEY_LEFTCTRL }, evdev::Code { KEY_DOT } }
 	};
+	InputBindingShortcut universalCloseShortcut {
+		{ evdev::Code { BTN_SIDE }, evdev::Code { BTN_MIDDLE } }
+	};
 
-	InputBindingButton testButton { evdev::Code { KEY_G } };
+	// InputBindingButton testButton { evdev::Code { KEY_G } };
 
 	Config config {};
 	config.Parse(argc, argv);
@@ -32,7 +36,8 @@ int32_t main(int32_t argc, char* argv[])
 	std::vector<std::unique_ptr<InputAction>> hotkeys {};
 	hotkeys.emplace_back(std::make_unique<EmergencyExit>(exitShortcut, input, ipc));
 	hotkeys.emplace_back(std::make_unique<Context>(contextShortcut, input, ipc));
-	hotkeys.emplace_back(std::make_unique<Test>(testButton, input, ipc));
+	hotkeys.emplace_back(std::make_unique<UniversalClose>(universalCloseShortcut, input, ipc));
+	// hotkeys.emplace_back(std::make_unique<Test>(testButton, input, ipc));
 
 	InputProcessor processor { input };
 	processor.Initialize(config, std::move(hotkeys));

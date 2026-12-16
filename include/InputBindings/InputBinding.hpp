@@ -20,13 +20,15 @@ enum class InputBindingPhase : uint8_t
 
 	Completed,
 
-	Cancelled
+	Cancelled,
+
+	LastEnum
 };
 
 struct InputBinding
 {
 protected:
-	std::array<std::vector<std::function<void()>>, static_cast<uint8_t>(InputBindingPhase::Completed) + 1> Callbacks {};
+	std::array<std::vector<std::function<void()>>, static_cast<uint8_t>(InputBindingPhase::LastEnum)> Callbacks {};
 
 private:
 	InputBindingPhase Phase = InputBindingPhase::Waiting;

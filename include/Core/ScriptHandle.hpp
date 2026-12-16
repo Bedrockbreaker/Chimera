@@ -81,40 +81,23 @@ public:
 		ASSERT(KWinId >= 0, "Attempted to run unloaded script");
 		ASSERT(ResponseSink == nullptr, "Attempted to run script twice.");
 
-		ResponseSink = connection->create_object("/bedrock/chimera/" + Name);
+		if constexpr (sizeof...(ArgsT) > 0)
+		{
+			ResponseSink = connection->create_object("/bedrock/chimera/" + Name);
 
-		// ResponseSink->create_method<void(ArgsT...)>(
-		// 	"bedrock.chimera.ValueAcceptor",
-		// 	"Value",
-		// 	sigc::ptr_fun<void, ArgsT...>(std::bind<void, ArgsT...>(&ScriptHandle::HandleResponse, this, callback)));
-
-		// auto foo = sigc::slot<void, std::function<ReturnT(ArgsT...)>, ArgsT...> { &ScriptHandle::HandleResponse,
-		// 																		  this,
-		// 																		  callback };
-		// ResponseSink->create_method("bedrock.chimera.ValueAcceptor", "Value", foo);
-
-		auto foo = [this, callback](ArgsT... args) -> void {
-			callback(args...);
-			this->Unload();
-		};
-		ResponseSink->create_method<void(ArgsT...)>("bedrock.chimera.ValueAcceptor", "Value", foo);
-
-		// ResponseSink->create_method(
-		// 	"bedrock.chimera.ValueAcceptor", "Value", sigc::mem_fun<void, ArgsT...>(*this,
-		// &ScriptHandle::HandleResponse));
+			auto ResponseHandler = [this, callback](ArgsT... args) -> void {
+				this->Unload();
+				return callback(args...);
+			};
+			ResponseSink->create_method<ReturnT(ArgsT...)>("bedrock.chimera.ValueAcceptor", "Value", ResponseHandler);
+		}
 
 		std::shared_ptr<DBus::ObjectProxy> script_proxy = connection->create_object_proxy(
 			"org.kde.KWin", "/Scripting/Script" + std::to_string(KWinId), DBus::ThreadForCalling::DispatcherThread);
 		(*(script_proxy->create_method<void(void)>("org.kde.kwin.Script", "run")))();
+
+		if constexpr (sizeof...(ArgsT) == 0) Unload();
 	}
 
 	void Unload();
-
-private:
-	template <typename ReturnT, typename... ArgsT>
-	void HandleResponse(std::function<ReturnT(ArgsT...)> callback, ArgsT... args)
-	{
-		callback(args...);
-		Unload();
-	}
 };

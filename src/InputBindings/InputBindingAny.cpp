@@ -1,4 +1,5 @@
 #include "InputBindings/InputBindingAny.hpp"
+#include "InputBindings/InputBinding.hpp"
 
 void InputBindingAny::Process(const InputEvent& event, std::shared_ptr<IO> input)
 {
@@ -50,6 +51,7 @@ void InputBindingAny::Process(const InputEvent& event, std::shared_ptr<IO> input
 			break;
 		case InputBindingPhase::Completed:
 		case InputBindingPhase::Cancelled:
+		case InputBindingPhase::LastEnum:
 			// Should never happen
 			break;
 	}

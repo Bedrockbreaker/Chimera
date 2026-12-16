@@ -2,6 +2,8 @@
 
 #include <dbus-cxx.h>
 
+#include "ActivateAndGetHoveredWindow.hpp"
+#include "CloseActiveWindow.hpp"
 #include "Core/Program.hpp"
 #include "Core/ScriptHandle.hpp"
 #include "GetActiveWindow.hpp"
@@ -27,6 +29,22 @@ void ScriptRunner::GetActiveWindow(std::function<KWin::GetWindowT> callback)
 void ScriptRunner::GetHoveredWindow(std::function<KWin::GetWindowT> callback)
 {
 	std::pair<std::filesystem::path, std::string> fileAndId = Template::CreateScript(GET_HOVERED_WINDOW);
+	ScriptHandle&								  handle = LoadScript(fileAndId.first, fileAndId.second);
+
+	handle.Run(Connection, callback);
+}
+
+void ScriptRunner::ActivateAndGetHoveredWindow(std::function<KWin::GetWindowT> callback)
+{
+	std::pair<std::filesystem::path, std::string> fileAndId = Template::CreateScript(ACTIVATE_AND_GET_HOVERED_WINDOW);
+	ScriptHandle&								  handle = LoadScript(fileAndId.first, fileAndId.second);
+
+	handle.Run(Connection, callback);
+}
+
+void ScriptRunner::CloseActiveWindow(std::function<void()> callback)
+{
+	std::pair<std::filesystem::path, std::string> fileAndId = Template::CreateScript(CLOSE_ACTIVE_WINDOW);
 	ScriptHandle&								  handle = LoadScript(fileAndId.first, fileAndId.second);
 
 	handle.Run(Connection, callback);
