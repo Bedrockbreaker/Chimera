@@ -65,6 +65,7 @@ void Scheduler::StartManagingTimers()
 	{
 		std::unique_lock<std::mutex> lock { ThreadMutex };
 
+		// BUG: This hangs when attempting to exit, since the wait condition is never notified.
 		while (Timers.empty())
 			TimerThreadNotifier.wait(lock);
 

@@ -68,6 +68,8 @@ void UniversalClose::OnGetActiveWindow(
 	{
 		ASSERT(Input != nullptr);
 
+		// TODO: if brave/vscode, close hovered tab (based on relative mouse location)
+
 		Input->WriteChord({ evdev::Code { KEY_LEFTCTRL }, evdev::Code { KEY_W } });
 		Input->FlushOutput();
 	}
