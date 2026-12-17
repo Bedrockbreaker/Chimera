@@ -5,62 +5,32 @@
 #include <linux/input-event-codes.h>
 #include <sigc++/functors/mem_fun.h>
 
+#include "InputActions/BrowserForwardBack.hpp"
 #include "InputBindings/InputBinding.hpp"
-#include "InputSystem/InputEvent.hpp"
 
 void UniversalNew::Initialize()
 {
 	Binding->AddCallback(InputBindingPhase::Active, std::bind(&UniversalNew::OnHold, this));
 	Binding->AddCallback(InputBindingPhase::Cancelled, std::bind(&UniversalNew::OnTap, this));
-	Binding->AddCallback(InputBindingPhase::Waiting, std::bind(&UniversalNew::OnReleased, this));
 
-	BrowserForwardBinding->AddCallback(
-		InputBindingPhase::Completed, std::bind(&UniversalNew::OnBrowserForwardReleased, this));
-
-	Input->SetSuppressPhysicalKey(evdev::Code { BTN_EXTRA }, true);
-}
-
-void UniversalNew::Process(const InputEvent& event)
-{
-	InputAction::Process(event);
-	BrowserForwardBinding->Process(event, Input);
-}
-
-void UniversalNew::Execute()
-{
-	ASSERT(Comms != nullptr);
+	Binding->AddCallback(InputBindingPhase::Waiting, std::bind(&UniversalNew::OnRelease, this));
 }
 
 void UniversalNew::OnHold()
 {
-	bCompleted = true;
+	BrowserForwardBack::bBrowserForwardConsumed = true;
 	Comms->GetScriptRunner().ActivateAndGetHoveredWindow(sigc::mem_fun(*this, &UniversalNew::OnGetActiveWindowForHold));
 }
 
 void UniversalNew::OnTap()
 {
-	bCompleted = true;
+	BrowserForwardBack::bBrowserForwardConsumed = true;
 	Comms->GetScriptRunner().ActivateAndGetHoveredWindow(sigc::mem_fun(*this, &UniversalNew::OnGetActiveWindowForTap));
 }
 
-void UniversalNew::OnReleased()
+void UniversalNew::OnRelease()
 {
-	// The shortcut binding un-suppresses the BTN_EXTRA key, so we need to re-suppress it here.
 	Input->SetSuppressPhysicalKey(evdev::Code { BTN_EXTRA }, true);
-}
-
-void UniversalNew::OnBrowserForwardReleased()
-{
-	if (!bCompleted)
-	{
-		// Cannot use WriteKeyUpDown, since applications need the events to be separated.
-		Input->Write(evdev::Code { BTN_EXTRA }, true);
-		Input->FlushOutput();
-		Input->Write(evdev::Code { BTN_EXTRA }, false);
-		Input->FlushOutput();
-	}
-
-	bCompleted = false;
 }
 
 void UniversalNew::OnGetActiveWindowForHold(

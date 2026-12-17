@@ -16,27 +16,15 @@ private:
 
 	inline constexpr static int32_t VSCODE_TAB_HEIGHT_MIN = 32;
 
-	bool bCompleted = false;
-
-	std::shared_ptr<InputBinding> BrowserBackBinding;
-
 public:
-	UniversalClose(InputBinding& mainBinding, InputBinding& browserBackBinding, IO& input, IPC& ipc)
-		: InputAction("UniversalClose", mainBinding, input, ipc),
-		  BrowserBackBinding(std::shared_ptr<InputBinding>(&browserBackBinding))
-	{
-	}
+	UniversalClose(InputBinding& binding, IO& input, IPC& ipc) : InputAction("UniversalClose", binding, input, ipc) {}
 
 	void Initialize() override;
-
-	void Process(const InputEvent& event) override;
 
 	void Execute() override;
 
 private:
-	void OnCompleted();
-
-	void OnBrowserBackReleased();
+	void OnRelease();
 
 	void OnGetActiveWindow(
 		int32_t		cursorX,

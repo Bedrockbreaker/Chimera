@@ -14,9 +14,9 @@ protected:
 	bool bPressed = false;
 
 public:
-	InputBindingButton(evdev::TypeCode typeCode, float threshold = 0) : TypeCode(typeCode), Threshold(threshold) {}
+	InputBindingButton(evdev::TypeCode typeCode, int32_t threshold = 0) : TypeCode(typeCode), Threshold(threshold) {}
 
-	InputBindingButton(evdev::Code keyCode, float threshold = 0)
+	InputBindingButton(evdev::Code keyCode, int32_t threshold = 0)
 		: InputBindingButton(evdev::TypeCode { evdev::Type::key, keyCode }, threshold)
 	{
 	}

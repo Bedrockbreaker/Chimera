@@ -6,52 +6,28 @@
 #include <regex>
 #include <sigc++/functors/mem_fun.h>
 
+#include "InputActions/BrowserForwardBack.hpp"
 #include "InputBindings/InputBinding.hpp"
-#include "InputSystem/InputEvent.hpp"
 
 void UniversalClose::Initialize()
 {
 	Binding->AddCallback(InputBindingPhase::Active, std::bind(&UniversalClose::Execute, this));
-	Binding->AddCallback(InputBindingPhase::Completed, std::bind(&UniversalClose::OnCompleted, this));
 
-	BrowserBackBinding->AddCallback(
-		InputBindingPhase::Completed, std::bind(&UniversalClose::OnBrowserBackReleased, this));
-
-	Input->SetSuppressPhysicalKey(evdev::Code { BTN_SIDE }, true);
-}
-
-void UniversalClose::Process(const InputEvent& event)
-{
-	InputAction::Process(event);
-	BrowserBackBinding->Process(event, Input);
+	Binding->AddCallback(InputBindingPhase::Completed, std::bind(&UniversalClose::OnRelease, this));
+	// Binding->AddCallback(InputBindingPhase::Cancelled, std::bind(&UniversalClose::OnRelease, this));
 }
 
 void UniversalClose::Execute()
 {
 	ASSERT(Comms != nullptr);
 
-	bCompleted = true;
+	BrowserForwardBack::bBrowserBackConsumed = true;
 	Comms->GetScriptRunner().ActivateAndGetHoveredWindow(sigc::mem_fun(*this, &UniversalClose::OnGetActiveWindow));
 }
 
-void UniversalClose::OnCompleted()
+void UniversalClose::OnRelease()
 {
-	// The shortcut binding un-suppresses the BTN_SIDE key, so we need to re-suppress it here.
 	Input->SetSuppressPhysicalKey(evdev::Code { BTN_SIDE }, true);
-}
-
-void UniversalClose::OnBrowserBackReleased()
-{
-	if (!bCompleted)
-	{
-		// Cannot use WriteKeyUpDown, since applications need the events to be separated.
-		Input->Write(evdev::Code { BTN_SIDE }, true);
-		Input->FlushOutput();
-		Input->Write(evdev::Code { BTN_SIDE }, false);
-		Input->FlushOutput();
-	}
-
-	bCompleted = false;
 }
 
 void UniversalClose::OnGetActiveWindow(

@@ -30,7 +30,6 @@ struct InputBinding
 protected:
 	std::array<std::vector<std::function<void()>>, static_cast<uint8_t>(InputBindingPhase::LastEnum)> Callbacks {};
 
-private:
 	InputBindingPhase Phase = InputBindingPhase::Waiting;
 
 public:
@@ -38,17 +37,17 @@ public:
 
 	virtual ~InputBinding() = default;
 
-	InputBindingPhase GetPhase() const { return Phase; }
+	virtual InputBindingPhase GetPhase() { return Phase; }
 
 	virtual void Process(const InputEvent& event, std::shared_ptr<IO> input) = 0;
 
-	void AddCallback(InputBindingPhase phase, std::function<void()> callback)
+	virtual void AddCallback(InputBindingPhase phase, std::function<void()> callback)
 	{
 		Callbacks[static_cast<uint8_t>(phase)].push_back(callback);
 	}
 
 protected:
-	void SetPhase(InputBindingPhase phase)
+	virtual void SetPhase(InputBindingPhase phase)
 	{
 		if (Phase != phase)
 		{
@@ -57,8 +56,7 @@ protected:
 		}
 	}
 
-private:
-	void CallCallbacks(InputBindingPhase phase)
+	virtual void CallCallbacks(InputBindingPhase phase)
 	{
 		for (std::function<void()>& callback : Callbacks[static_cast<uint8_t>(phase)])
 			callback();

@@ -1,38 +1,24 @@
 #pragma once
 
 #include <linux/input-event-codes.h>
-#include <regex>
 
 #include "InputSystem/InputAction.hpp"
 
 struct UniversalNew : public InputAction
 {
-private:
-	bool bCompleted = false;
-
-	std::shared_ptr<InputBinding> BrowserForwardBinding;
-
 public:
-	UniversalNew(InputBinding& mainBinding, InputBinding& browserForwardBinding, IO& input, IPC& ipc)
-		: InputAction("UniversalNew", mainBinding, input, ipc),
-		  BrowserForwardBinding(std::shared_ptr<InputBinding>(&browserForwardBinding))
-	{
-	}
+	UniversalNew(InputBinding& binding, IO& input, IPC& ipc) : InputAction("UniversalNew", binding, input, ipc) {}
 
 	void Initialize() override;
 
-	void Process(const InputEvent& event) override;
-
-	void Execute() override;
+	void Execute() override {}
 
 private:
 	void OnHold();
 
 	void OnTap();
 
-	void OnReleased();
-
-	void OnBrowserForwardReleased();
+	void OnRelease();
 
 	void OnGetActiveWindowForTap(
 		int32_t		cursorX,
