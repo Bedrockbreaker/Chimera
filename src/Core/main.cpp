@@ -6,6 +6,7 @@
 #include "InputActions/EmergencyExit.hpp"
 #include "InputActions/Test.hpp"
 #include "InputActions/UniversalClose.hpp"
+#include "InputActions/UniversalNew.hpp"
 #include "InputBindings/InputBindingButton.hpp"
 #include "InputBindings/InputBindingHold.hpp"
 #include "InputBindings/InputBindingShortcut.hpp"
@@ -27,8 +28,13 @@ int32_t main(int32_t argc, char* argv[])
 	InputBindingShortcut universalCloseShortcut {
 		{ evdev::Code { BTN_SIDE }, evdev::Code { BTN_MIDDLE } }
 	};
+	InputBindingShortcut universalNewShortcut {
+		{ evdev::Code { BTN_EXTRA }, evdev::Code { BTN_MIDDLE } }
+	};
+	InputBindingHold universalNewHold { std::shared_ptr<InputBindingShortcut>(&universalNewShortcut), 250, scheduler };
 	InputBindingButton browserBackButton { evdev::Code { BTN_SIDE } };
-	InputBindingHold   test { std::make_shared<InputBindingButton>(evdev::Code { KEY_F1 }), 1000, scheduler };
+	InputBindingButton browserForwardButton { evdev::Code { BTN_EXTRA } };
+	InputBindingButton testButton { evdev::Code { KEY_MICMUTE } };
 
 	Config config {};
 	config.Parse(argc, argv);
@@ -42,7 +48,8 @@ int32_t main(int32_t argc, char* argv[])
 	hotkeys.emplace_back(std::make_unique<EmergencyExit>(exitShortcut, input, ipc));
 	hotkeys.emplace_back(std::make_unique<Context>(contextShortcut, input, ipc));
 	hotkeys.emplace_back(std::make_unique<UniversalClose>(universalCloseShortcut, browserBackButton, input, ipc));
-	hotkeys.emplace_back(std::make_unique<Test>(test, input, ipc));
+	hotkeys.emplace_back(std::make_unique<UniversalNew>(universalNewHold, browserForwardButton, input, ipc));
+	hotkeys.emplace_back(std::make_unique<Test>(testButton, input, ipc));
 
 	InputProcessor processor { input };
 	processor.Initialize(config, std::move(hotkeys));

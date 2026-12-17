@@ -71,6 +71,11 @@ void UniversalClose::OnGetActiveWindow(
 		Input->WriteChord({ evdev::Code { KEY_LEFTCTRL }, evdev::Code { KEY_W } });
 		Input->FlushOutput();
 	}
+	else if (resourceClass == "org.kde.konsole")
+	{
+		Input->WriteChord({ evdev::Code { KEY_LEFTCTRL }, evdev::Code { KEY_LEFTSHIFT }, evdev::Code { KEY_W } });
+		Input->FlushOutput();
+	}
 	else
 	{
 		ASSERT(Comms != nullptr);

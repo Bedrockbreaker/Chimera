@@ -2,7 +2,6 @@
 
 #include "InputBindings/InputBinding.hpp"
 #include "InputSystem/InputEvent.hpp"
-#include <iostream>
 
 void InputBindingHold::Process(const InputEvent& event, std::shared_ptr<IO> input)
 {
@@ -14,8 +13,6 @@ void InputBindingHold::Process(const InputEvent& event, std::shared_ptr<IO> inpu
 		case InputBindingPhase::Waiting:
 			if (internalPhase == InputBindingPhase::Active)
 			{
-				std::println(std::cout, "Hold Waiting -> Started");
-
 				TimerHandle =
 					Timers->CreateTimer(std::bind(&InputBindingHold::OnTimerEnd, this), ActivationTimeMilliseconds);
 
@@ -25,8 +22,6 @@ void InputBindingHold::Process(const InputEvent& event, std::shared_ptr<IO> inpu
 		case InputBindingPhase::Started:
 			if (internalPhase != InputBindingPhase::Active)
 			{
-				std::println(std::cout, "Hold Started -> Cancelled -> Waiting");
-
 				Timers->CancelTimer(TimerHandle);
 
 				SetPhase(InputBindingPhase::Cancelled);
@@ -36,7 +31,6 @@ void InputBindingHold::Process(const InputEvent& event, std::shared_ptr<IO> inpu
 		case InputBindingPhase::Active:
 			if (internalPhase != InputBindingPhase::Active)
 			{
-				std::println(std::cout, "Hold Started Active -> Completed -> Waiting");
 				SetPhase(InputBindingPhase::Completed);
 				SetPhase(InputBindingPhase::Waiting);
 			}
@@ -51,6 +45,5 @@ void InputBindingHold::Process(const InputEvent& event, std::shared_ptr<IO> inpu
 
 void InputBindingHold::OnTimerEnd()
 {
-	std::println(std::cout, "Hold (timer end) -> Active");
 	SetPhase(InputBindingPhase::Active);
 }
