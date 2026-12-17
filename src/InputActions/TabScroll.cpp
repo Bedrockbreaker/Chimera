@@ -33,7 +33,6 @@ void TabScroll::Execute()
 
 void TabScroll::OnBrowserForwardDown()
 {
-	std::println(std::cout, "Suppressing scroll");
 	Input->SetSuppressPhysicalCode(
 		TypeCodeMask {
 			evdev::TypeCode { evdev::Type::rel, evdev::Code { REL_WHEEL }		  },
@@ -44,7 +43,6 @@ void TabScroll::OnBrowserForwardDown()
 
 void TabScroll::OnBrowserForwardUp()
 {
-	std::println(std::cout, "UNSuppressing scroll");
 	Input->SetSuppressPhysicalCode(
 		TypeCodeMask {
 			evdev::TypeCode { evdev::Type::rel, evdev::Code { REL_WHEEL }		  },
