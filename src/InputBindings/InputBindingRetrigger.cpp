@@ -9,7 +9,6 @@ void InputBindingRetrigger::Process(const InputEvent& event, std::shared_ptr<IO>
 	InputBindingPhase childPhase = ChildBinding->GetPhase();
 
 	evdev::TypeCode typeCode { evdev::Type { event.type }, evdev::Code { event.code } };
-
 	if (!RetriggeringCodes.contains(typeCode)) return;
 
 	SetPhase(ChildBinding->GetPhase());

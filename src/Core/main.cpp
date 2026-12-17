@@ -1,4 +1,5 @@
 #include <limits>
+#include <linux/input-event-codes.h>
 
 #include "Core/Config.hpp"
 #include "Core/IPC.hpp"
@@ -11,7 +12,6 @@
 #include "InputActions/Test.hpp"
 #include "InputActions/UniversalClose.hpp"
 #include "InputActions/UniversalNew.hpp"
-#include "InputBindings/InputBindingAll.hpp"
 #include "InputBindings/InputBindingButton.hpp"
 #include "InputBindings/InputBindingHold.hpp"
 #include "InputBindings/InputBindingRetrigger.hpp"
@@ -24,9 +24,8 @@ int32_t main(int32_t argc, char* argv[])
 {
 	Scheduler scheduler {};
 
-	InputBindingShortcut exitShortcut {
-		{ evdev::Code { KEY_LEFTCTRL }, evdev::Code { KEY_ESC } }
-	};
+	InputBindingButton	 escapeButton { evdev::Code { KEY_ESC } };
+	InputBindingHold	 exitHold { std::shared_ptr<InputBinding>(&escapeButton), 3000, scheduler };
 	InputBindingShortcut contextShortcut {
 		{ evdev::Code { KEY_LEFTCTRL }, evdev::Code { KEY_DOT } }
 	};
@@ -41,16 +40,7 @@ int32_t main(int32_t argc, char* argv[])
 	InputBindingButton browserBackButton { evdev::Code { BTN_SIDE } };
 	InputBindingButton browserForwardButton { evdev::Code { BTN_EXTRA } };
 
-	InputBindingButton scrollWheel {
-		evdev::TypeCode { evdev::Type::rel, evdev::Code { REL_WHEEL } },
-		 std::numeric_limits<int32_t>::min()
-	};
-	InputBindingShortcut tabScrollShortcut {
-		{ std::shared_ptr<InputBinding>(&browserForwardButton), std::shared_ptr<InputBinding>(&scrollWheel) },
-		~KeyBitmask { evdev::Code { BTN_EXTRA } },
-		{ evdev::Code { BTN_EXTRA } }
-	};
-	InputBindingRetrigger tabScrollTrigger { std::shared_ptr<InputBinding>(&tabScrollShortcut),
+	InputBindingRetrigger tabScrollTrigger { std::shared_ptr<InputBinding>(&browserForwardButton),
 											 { evdev::TypeCode { evdev::Type::rel, evdev::Code { REL_WHEEL } } } };
 
 	InputBindingButton testButton { evdev::Code { KEY_MICMUTE } };
@@ -64,11 +54,11 @@ int32_t main(int32_t argc, char* argv[])
 	ipc.StartServer();
 
 	std::vector<std::unique_ptr<InputAction>> hotkeys {};
-	hotkeys.emplace_back(std::make_unique<EmergencyExit>(exitShortcut, input, ipc));
+	hotkeys.emplace_back(std::make_unique<EmergencyExit>(exitHold, input, ipc));
 	hotkeys.emplace_back(std::make_unique<Context>(contextShortcut, input, ipc));
 	hotkeys.emplace_back(std::make_unique<UniversalClose>(universalCloseShortcut, input, ipc));
 	hotkeys.emplace_back(std::make_unique<UniversalNew>(universalNewHold, input, ipc));
-	hotkeys.emplace_back(std::make_unique<TabScroll>(tabScrollTrigger, input, ipc));
+	hotkeys.emplace_back(std::make_unique<TabScroll>(tabScrollTrigger, browserForwardButton, input, ipc));
 	hotkeys.emplace_back(std::make_unique<BrowserForwardBack>(browserForwardButton, browserBackButton, input, ipc));
 	hotkeys.emplace_back(std::make_unique<Test>(testButton, input, ipc));
 

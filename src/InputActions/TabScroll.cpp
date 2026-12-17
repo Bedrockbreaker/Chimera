@@ -11,6 +11,8 @@
 void TabScroll::Initialize()
 {
 	Binding->AddCallback(InputBindingPhase::Active, std::bind(&TabScroll::Execute, this));
+	BrowserForwardButton->AddCallback(InputBindingPhase::Active, std::bind(&TabScroll::OnBrowserForwardDown, this));
+	BrowserForwardButton->AddCallback(InputBindingPhase::Completed, std::bind(&TabScroll::OnBrowserForwardUp, this));
 }
 
 void TabScroll::Execute()
@@ -27,4 +29,26 @@ void TabScroll::Execute()
 	if (scrollAmount > 0) Input->Write(evdev::Code { KEY_LEFTSHIFT }, false);
 
 	Input->FlushOutput();
+}
+
+void TabScroll::OnBrowserForwardDown()
+{
+	std::println(std::cout, "Suppressing scroll");
+	Input->SetSuppressPhysicalCode(
+		TypeCodeMask {
+			evdev::TypeCode { evdev::Type::rel, evdev::Code { REL_WHEEL }		  },
+			evdev::TypeCode { evdev::Type::rel, evdev::Code { REL_WHEEL_HI_RES } }
+	   },
+		true);
+}
+
+void TabScroll::OnBrowserForwardUp()
+{
+	std::println(std::cout, "UNSuppressing scroll");
+	Input->SetSuppressPhysicalCode(
+		TypeCodeMask {
+			evdev::TypeCode { evdev::Type::rel, evdev::Code { REL_WHEEL }		  },
+			evdev::TypeCode { evdev::Type::rel, evdev::Code { REL_WHEEL_HI_RES } }
+	   },
+		false);
 }

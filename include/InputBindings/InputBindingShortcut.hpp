@@ -6,6 +6,7 @@
 #include "InputBindings/InputBinding.hpp"
 #include "InputBindings/InputBindingAll.hpp"
 #include "InputSystem/KeyBitmask.hpp"
+#include "InputSystem/TypeCodeMask.hpp"
 
 struct InputBindingShortcut : public InputBinding
 {
@@ -14,16 +15,15 @@ protected:
 
 	KeyBitmask RestrictedKeys {};
 
-	std::vector<evdev::Code> SuppressedKeys;
+	TypeCodeMask SuppressedCodes;
 
 public:
 	InputBindingShortcut(const std::unordered_set<evdev::Code>& keys, bool strict = true, bool fuzzyModifiers = true);
 
-	InputBindingShortcut(
-		InputBindingAll&& shortcut, KeyBitmask&& restrictedKeys, const std::vector<evdev::Code>& suppressedKeys)
+	InputBindingShortcut(InputBindingAll&& shortcut, KeyBitmask&& restrictedKeys, const TypeCodeMask& suppressedCodes)
 		: Shortcut(std::move(shortcut)),
 		  RestrictedKeys(std::move(restrictedKeys)),
-		  SuppressedKeys(suppressedKeys) {};
+		  SuppressedCodes(suppressedCodes) {};
 
 	void Process(const InputEvent& event, std::shared_ptr<IO> input) override;
 

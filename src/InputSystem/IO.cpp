@@ -61,7 +61,7 @@ void IO::SetPhysicalTypeCode_NoUpdateOutput(int32_t deviceId, evdev::TypeCode ty
 {
 	PhysicalDeviceStates[deviceId].SetCode(typeCode, state);
 
-	if (typeCode.type == evdev::Type::key && SuppressedIndividualDeviceKeys[deviceId].GetKey(typeCode.code)) return;
+	if (SuppressedIndividualDeviceCodes[deviceId].Get(typeCode)) return;
 
 	for (int32_t i = 0; i < PhysicalDevices.size(); i++)
 	{
@@ -74,7 +74,7 @@ void IO::SetPhysicalTypeCode_NoUpdateOutput(int32_t deviceId, evdev::TypeCode ty
 
 void IO::PushPhysicalInputToOutput(evdev::TypeCode typeCode)
 {
-	if (typeCode.type == evdev::Type::key && SuppressedPhysicalKeys.GetKey(typeCode.code)) return;
+	if (SuppressedPhysicalCodes.Get(typeCode)) return;
 
 	int32_t virtualState = VirtualState.GetCode(typeCode);
 	int32_t physicalState = AggregatedPhysicalState.GetCode(typeCode);
@@ -92,7 +92,7 @@ void IO::Write(evdev::TypeCode typeCode, int32_t state)
 {
 	VirtualState.SetCode(typeCode, state);
 
-	if (typeCode.type == evdev::Type::key && SuppressedPhysicalKeys.GetKey(typeCode.code))
+	if (SuppressedPhysicalCodes.Get(typeCode))
 	{
 		OutState.SetCode(typeCode, state);
 	}
@@ -112,7 +112,7 @@ void IO::Write(evdev::Code keyCode, bool bState)
 {
 	VirtualState.GetKeys().SetKey(keyCode, bState);
 
-	if (SuppressedPhysicalKeys.GetKey(keyCode))
+	if (SuppressedPhysicalCodes.Get(evdev::TypeCode { evdev::Type::key, keyCode }))
 	{
 		OutState.GetKeys().SetKey(keyCode, bState);
 	}
@@ -130,7 +130,7 @@ void IO::Write(evdev::Code keyCode, bool bState)
 
 void IO::SetSuppressPhysicalKey(evdev::Code keyCode, bool bSuppress)
 {
-	SuppressedPhysicalKeys.SetKey(keyCode, bSuppress);
+	SuppressedPhysicalCodes.SetTypeCode(evdev::TypeCode { evdev::Type::key, keyCode }, bSuppress);
 
 	bool bState = VirtualState.GetKeys().GetKey(keyCode);
 
@@ -148,13 +148,35 @@ void IO::SetSuppressPhysicalKey(evdev::Code keyCode, bool bSuppress)
 	VirtualUInput.write_key(keyCode, bState);
 }
 
+void IO::SetSuppressPhysicalCode(evdev::TypeCode typeCode, bool bSuppress)
+{
+	SuppressedPhysicalCodes.SetTypeCode(typeCode, bSuppress);
+
+	int32_t state = VirtualState.GetCode(typeCode);
+
+	if (bSuppress)
+	{
+		OutState.SetCode(typeCode, state);
+	}
+	else
+	{
+		int32_t physicalState = AggregatedPhysicalState.GetCode(typeCode);
+		if (std::abs(state) < std::abs(physicalState)) state = physicalState;
+
+		OutState.SetCode(typeCode, state);
+	}
+
+	// FIXME: this writes for any value change, even if that value change didn't affect the actual OutState.
+	VirtualUInput.write(typeCode, state);
+}
+
 void IO::SetSuppressPhysicalKey(int32_t deviceId, evdev::Code keyCode, bool bSuppress)
 {
-	SuppressedIndividualDeviceKeys[deviceId].SetKey(keyCode, bSuppress);
+	SuppressedIndividualDeviceCodes[deviceId].SetTypeCode(evdev::TypeCode { evdev::Type::key, keyCode }, bSuppress);
 
 	bool bState = VirtualState.GetKeys().GetKey(keyCode);
 
-	if (SuppressedPhysicalKeys.GetKey(keyCode))
+	if (SuppressedPhysicalCodes.Get(evdev::TypeCode { evdev::Type::key, keyCode }))
 	{
 		OutState.GetKeys().SetKey(keyCode, bState);
 	}
@@ -173,6 +195,37 @@ void IO::SetSuppressPhysicalKey(int32_t deviceId, evdev::Code keyCode, bool bSup
 
 	// FIXME: this writes for any value change, even if that value change didn't affect the actual OutState.
 	VirtualUInput.write_key(keyCode, bState);
+}
+
+void IO::SetSuppressPhysicalCode(int32_t deviceId, evdev::TypeCode typeCode, bool bSuppress)
+{
+	SuppressedIndividualDeviceCodes[deviceId].SetTypeCode(typeCode, bSuppress);
+
+	int32_t state = VirtualState.GetCode(typeCode);
+
+	if (SuppressedPhysicalCodes.Get(typeCode))
+	{
+		OutState.SetCode(typeCode, state);
+	}
+	else
+	{
+		int32_t physicalState = 0;
+
+		for (int32_t i = 0; i < PhysicalDevices.size(); i++)
+		{
+			int32_t deviceState = PhysicalDeviceStates[i].GetCode(typeCode);
+			if ((!bSuppress || i != deviceId) && std::abs(physicalState) < std::abs(deviceState))
+				physicalState = deviceState;
+		}
+
+		if (std::abs(state) < std::abs(physicalState)) state = physicalState;
+
+		AggregatedPhysicalState.SetCode(typeCode, physicalState);
+		OutState.SetCode(typeCode, state);
+	}
+
+	// FIXME: this writes for any value change, even if that value change didn't affect the actual OutState.
+	VirtualUInput.write(typeCode, state);
 }
 
 DevicePathMap IO::GatherInputDevices()
@@ -211,7 +264,7 @@ DevicePathMap IO::GatherInputDevices()
 
 IO::IO(uint64_t physicalDeviceCount)
 	: PhysicalDeviceStates(physicalDeviceCount),
-	  SuppressedIndividualDeviceKeys(physicalDeviceCount)
+	  SuppressedIndividualDeviceCodes(physicalDeviceCount)
 {
 	PhysicalDevices.reserve(physicalDeviceCount);
 }

@@ -12,11 +12,10 @@ InputBindingShortcut::InputBindingShortcut(
 	const std::unordered_set<evdev::Code, std::hash<evdev::Code>>& keys, bool bStrict, bool bFuzzyModifiers)
 {
 	std::vector<std::shared_ptr<InputBinding>> bindings {};
-	SuppressedKeys.reserve(keys.size());
 
-	for (const evdev::Code& keyCode : keys)
+	for (const evdev::Code keyCode : keys)
 	{
-		SuppressedKeys.emplace_back(keyCode);
+		SuppressedCodes.FlagTypeCode(evdev::TypeCode { evdev::Type::key, keyCode });
 
 		if (!bFuzzyModifiers)
 		{
@@ -154,6 +153,5 @@ void InputBindingShortcut::Process(const InputEvent& event, std::shared_ptr<IO> 
 
 void InputBindingShortcut::SetShortcutSuppressed(bool bSuppressed, std::shared_ptr<IO> input)
 {
-	for (evdev::Code keyCode : SuppressedKeys)
-		input->SetSuppressPhysicalKey(keyCode, bSuppressed);
+	input->SetSuppressPhysicalCode(SuppressedCodes, bSuppressed);
 }

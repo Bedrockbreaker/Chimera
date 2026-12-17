@@ -3,6 +3,7 @@
 #include <libevdevxx/evdevxx.hpp>
 
 #include "InputSystem/DeviceState.hpp"
+#include "InputSystem/TypeCodeMask.hpp"
 
 class Config;
 struct DevicePathMap;
@@ -20,9 +21,9 @@ private:
 
 	DeviceState AggregatedPhysicalState {};
 
-	KeyBitmask SuppressedPhysicalKeys {};
+	TypeCodeMask SuppressedPhysicalCodes {};
 
-	std::vector<KeyBitmask> SuppressedIndividualDeviceKeys;
+	std::vector<TypeCodeMask> SuppressedIndividualDeviceCodes;
 
 	evdev::Device VirtualDevice {};
 
@@ -97,16 +98,58 @@ public:
 
 	inline void FlushOutput() { VirtualUInput.flush(); }
 
-	inline bool GetPhysicalKeySuppressed(evdev::Code keyCode) const { return SuppressedPhysicalKeys.GetKey(keyCode); }
+	inline bool GetPhysicalKeySuppressed(evdev::Code keyCode) const
+	{
+		return GetPhysicalCodeSuppressed(evdev::TypeCode { evdev::Type::key, keyCode });
+	}
+
+	inline bool GetPhysicalCodeSuppressed(evdev::TypeCode typeCode) const
+	{
+		return SuppressedPhysicalCodes.Get(typeCode);
+	}
+
+	inline bool GetPhysicalCodeSuppressed(const TypeCodeMask& mask) const { return SuppressedPhysicalCodes & mask; }
 
 	inline bool GetPhysicalKeySuppressed(int32_t deviceId, evdev::Code keyCode) const
 	{
-		return SuppressedIndividualDeviceKeys[deviceId].GetKey(keyCode);
+		return GetPhysicalCodeSuppressed(deviceId, evdev::TypeCode { evdev::Type::key, keyCode });
+	}
+
+	inline bool GetPhysicalCodeSuppressed(int32_t deviceId, evdev::TypeCode keyCode) const
+	{
+		return SuppressedIndividualDeviceCodes[deviceId].Get(keyCode);
+	}
+
+	inline bool GetPhysicalCodeSuppressed(int32_t deviceId, const TypeCodeMask& mask) const
+	{
+		return SuppressedIndividualDeviceCodes[deviceId] & mask;
 	}
 
 	void SetSuppressPhysicalKey(evdev::Code keyCode, bool bSuppress);
 
+	void SetSuppressPhysicalCode(evdev::TypeCode keyCode, bool bSuppress);
+
+	inline void SetSuppressPhysicalCode(const TypeCodeMask& mask, bool bSuppress)
+	{
+		if (bSuppress)
+			SuppressedPhysicalCodes = SuppressedPhysicalCodes | mask;
+		else
+			SuppressedPhysicalCodes = SuppressedPhysicalCodes & ~mask;
+	}
+
 	void SetSuppressPhysicalKey(int32_t deviceId, evdev::Code keyCode, bool bSuppress);
+
+	void SetSuppressPhysicalCode(int32_t deviceId, evdev::TypeCode keyCode, bool bSuppress);
+
+	inline void SetSuppressPhysicalCode(int32_t deviceId, const TypeCodeMask& mask, bool bSuppress)
+	{
+		TypeCodeMask& deviceMap = SuppressedIndividualDeviceCodes[deviceId];
+
+		if (bSuppress)
+			deviceMap = deviceMap | mask;
+		else
+			deviceMap = deviceMap & ~mask;
+	}
 
 private:
 	static DevicePathMap GatherInputDevices();
