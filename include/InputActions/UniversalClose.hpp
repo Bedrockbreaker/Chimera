@@ -8,7 +8,13 @@
 struct UniversalClose : public InputAction
 {
 private:
-	inline static std::regex CtrlWApplications { "^(brave-browser|com.microsoft.VSCode)$" };
+	inline const static std::regex CtrlWApplications { "^(brave-browser|com.microsoft.VSCode)$" };
+
+	inline constexpr static int32_t BROWSER_TAB_HEIGHT = 40;
+
+	inline constexpr static int32_t VSCODE_TAB_HEIGHT_MAX = 64;
+
+	inline constexpr static int32_t VSCODE_TAB_HEIGHT_MIN = 32;
 
 	bool bCompleted = false;
 

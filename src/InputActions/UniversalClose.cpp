@@ -68,10 +68,22 @@ void UniversalClose::OnGetActiveWindow(
 	{
 		ASSERT(Input != nullptr);
 
-		// TODO: if brave/vscode, close hovered tab (based on relative mouse location)
+		int32_t relativeCursorY = cursorY - windowY;
 
-		Input->WriteChord({ evdev::Code { KEY_LEFTCTRL }, evdev::Code { KEY_W } });
-		Input->FlushOutput();
+		if ((resourceClass == "brave-browser" && relativeCursorY < BROWSER_TAB_HEIGHT)
+			|| (resourceClass == "com.microsoft.VSCode" && relativeCursorY >= VSCODE_TAB_HEIGHT_MIN
+				&& relativeCursorY < VSCODE_TAB_HEIGHT_MAX))
+		{
+			Input->Write(evdev::Code { BTN_MIDDLE }, true);
+			Input->FlushOutput();
+			Input->Write(evdev::Code { BTN_MIDDLE }, false);
+			Input->FlushOutput();
+		}
+		else
+		{
+			Input->WriteChord({ evdev::Code { KEY_LEFTCTRL }, evdev::Code { KEY_W } });
+			Input->FlushOutput();
+		}
 	}
 	else if (resourceClass == "org.kde.konsole")
 	{
