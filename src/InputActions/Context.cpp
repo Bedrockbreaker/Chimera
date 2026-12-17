@@ -24,18 +24,6 @@ void Context::Execute()
 												 int32_t	 windowWidth,
 												 int32_t	 windowHeight,
 												 std::string resourceClass) {
-		// std::println(
-		// 	std::cout,
-		// 	"RECEIVED\n  {}\n  {}\n  {}\n  {}\n  {}\n  {}\n  {}\n  {}",
-		// 	cursorX,
-		// 	cursorY,
-		// 	windowId,
-		// 	windowX,
-		// 	windowY,
-		// 	windowWidth,
-		// 	windowHeight,
-		// 	resourceClass);
-
 		if (resourceClass == "com.microsoft.VSCode")
 			Input->WriteChord({ evdev::Code { KEY_LEFTCTRL }, evdev::Code { KEY_DOT } });
 		else

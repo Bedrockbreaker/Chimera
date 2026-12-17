@@ -1,19 +1,23 @@
 #include "Core/Config.hpp"
 #include "Core/IPC.hpp"
 #include "Core/Program.hpp"
+#include "Core/Scheduler.hpp"
 #include "InputActions/Context.hpp"
 #include "InputActions/EmergencyExit.hpp"
-// #include "InputActions/Test.hpp"
+#include "InputActions/Test.hpp"
 #include "InputActions/UniversalClose.hpp"
-// #include "InputBindings/InputBindingButton.hpp"
 #include "InputBindings/InputBindingButton.hpp"
+#include "InputBindings/InputBindingHold.hpp"
 #include "InputBindings/InputBindingShortcut.hpp"
 #include "InputSystem/Code.hpp" // DO NOT REMOVE
 #include "InputSystem/InputAction.hpp"
 #include "InputSystem/InputProcessor.hpp"
+#include <linux/input-event-codes.h>
 
 int32_t main(int32_t argc, char* argv[])
 {
+	Scheduler scheduler {};
+
 	InputBindingShortcut exitShortcut {
 		{ evdev::Code { KEY_LEFTCTRL }, evdev::Code { KEY_ESC } }
 	};
@@ -23,9 +27,8 @@ int32_t main(int32_t argc, char* argv[])
 	InputBindingShortcut universalCloseShortcut {
 		{ evdev::Code { BTN_SIDE }, evdev::Code { BTN_MIDDLE } }
 	};
-	InputBindingButton browserBackButton(evdev::Code { BTN_SIDE });
-
-	// InputBindingButton testButton { evdev::Code { KEY_G } };
+	InputBindingButton browserBackButton { evdev::Code { BTN_SIDE } };
+	InputBindingHold   test { std::make_shared<InputBindingButton>(evdev::Code { KEY_F1 }), 1000, scheduler };
 
 	Config config {};
 	config.Parse(argc, argv);
@@ -39,7 +42,7 @@ int32_t main(int32_t argc, char* argv[])
 	hotkeys.emplace_back(std::make_unique<EmergencyExit>(exitShortcut, input, ipc));
 	hotkeys.emplace_back(std::make_unique<Context>(contextShortcut, input, ipc));
 	hotkeys.emplace_back(std::make_unique<UniversalClose>(universalCloseShortcut, browserBackButton, input, ipc));
-	// hotkeys.emplace_back(std::make_unique<Test>(testButton, input, ipc));
+	hotkeys.emplace_back(std::make_unique<Test>(test, input, ipc));
 
 	InputProcessor processor { input };
 	processor.Initialize(config, std::move(hotkeys));
