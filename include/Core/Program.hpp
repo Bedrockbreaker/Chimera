@@ -1,6 +1,7 @@
 #pragma once
 
 #include <condition_variable>
+#include <functional>
 #include <thread>
 #include <vector>
 
@@ -11,6 +12,8 @@ public:
 
 private:
 	std::vector<std::thread> WaitThreads;
+
+	std::vector<std::function<void()>> OnQuitListeners;
 
 	std::mutex WaitMutex;
 
@@ -40,6 +43,8 @@ public:
 	bool IsRunning() const { return bRunning; }
 
 	const std::pair<int32_t, std::string> GetExit() const { return { exitCode, errorMessage }; }
+
+	void AddOnQuitListener(std::function<void()> callback) { OnQuitListeners.emplace_back(std::move(callback)); }
 
 private:
 	void Wait();

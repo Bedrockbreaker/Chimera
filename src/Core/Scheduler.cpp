@@ -5,6 +5,7 @@
 Scheduler::Scheduler()
 {
 	Program::Instance.AddThreadToWait(std::thread(&Scheduler::StartManagingTimers, this));
+	Program::Instance.AddOnQuitListener([this]() { this->TimerThreadNotifier.notify_one(); });
 }
 
 template <typename Int64T>
@@ -65,9 +66,10 @@ void Scheduler::StartManagingTimers()
 	{
 		std::unique_lock<std::mutex> lock { ThreadMutex };
 
-		// BUG: This hangs when attempting to exit, since the wait condition is never notified.
-		while (Timers.empty())
+		while (Timers.empty() && Program::Instance.IsRunning())
 			TimerThreadNotifier.wait(lock);
+
+		if (!Program::Instance.IsRunning()) break;
 
 		int64_t now = GetEpochMillisecondsNow();
 		int64_t deadline = Timers.back().Timestamp;

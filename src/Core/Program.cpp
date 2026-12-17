@@ -30,6 +30,9 @@ void Program::Quit(int32_t exitCode, std::string_view errorMessage)
 		this->exitCode = exitCode;
 		this->errorMessage = errorMessage;
 		this->bRunning = false;
+
+		for (std::function<void()> callback : OnQuitListeners)
+			callback();
 	}
 	WaitCondition.notify_one();
 }

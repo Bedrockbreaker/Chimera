@@ -13,7 +13,6 @@
 #include "InputSystem/Code.hpp" // DO NOT REMOVE
 #include "InputSystem/InputAction.hpp"
 #include "InputSystem/InputProcessor.hpp"
-#include <linux/input-event-codes.h>
 
 int32_t main(int32_t argc, char* argv[])
 {
