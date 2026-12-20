@@ -1,15 +1,14 @@
 #include "InputSystem/InputProcessor.hpp"
 
+#include "Core/Config.hpp"
+#include "Core/Program.hpp"
 #include <libevdev/libevdev.h>
 #include <libevdevxx/Code.hpp>
 #include <libevdevxx/evdevxx.hpp>
 #include <linux/input-event-codes.h>
 #include <linux/input.h>
+#include <strings.h>
 #include <sys/epoll.h>
-#include <udev++/enumerate.hpp>
-
-#include "Core/Config.hpp"
-#include "Core/Program.hpp"
 
 InputProcessor::~InputProcessor()
 {
@@ -67,7 +66,13 @@ void InputProcessor::ReadInputInternal()
 	while (Program::Instance.IsRunning())
 	{
 		int32_t numEvents = epoll_wait(EpollFd, eventBuffer.data(), deviceCount, timeout);
-		if (numEvents == -1) break;
+		if (numEvents == -1)
+		{
+			// If the error set by epoll_wait is due to an interruption by a system call, just retry.
+			if (errno == EINTR) continue;
+
+			QuitImmediate(9, "Error polling devices: " + std::to_string(errno));
+		}
 
 		for (int32_t i = 0; i < eventBuffer.size(); i++)
 		{

@@ -1,4 +1,3 @@
-#include <limits>
 #include <linux/input-event-codes.h>
 
 #include "Core/Config.hpp"

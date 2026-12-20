@@ -48,7 +48,7 @@ void UniversalNew::OnGetActiveWindowForHold(
 
 	if (resourceClass == "brave-browser")
 	{
-		Input->WriteKeyUpDown(evdev::Code { KEY_F5 });
+		Input->WriteKeyUpDown(evdev::Code { KEY_REFRESH });
 		Input->FlushOutput();
 	}
 	else if (resourceClass == "org.kde.dolphin")
@@ -56,9 +56,9 @@ void UniversalNew::OnGetActiveWindowForHold(
 		Input->WriteChord({ evdev::Code { KEY_LEFTCTRL }, evdev::Code { KEY_N } });
 		Input->FlushOutput();
 	}
-	else if (resourceClass == "")
+	else if (resourceClass.empty())
 	{
-		// TODO: Launch dolphin
+		Comms->LaunchProcess("xdg-open", { std::getenv("HOME") });
 	}
 }
 

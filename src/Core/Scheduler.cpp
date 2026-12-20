@@ -81,8 +81,11 @@ void Scheduler::StartManagingTimers()
 		else
 		{
 			// TODO: repeating timers
-			Timers.back().Execute();
+			Timer timer = std::move(Timers.back());
 			Timers.pop_back();
+
+			lock.unlock();
+			timer.Execute();
 		}
 	}
 }

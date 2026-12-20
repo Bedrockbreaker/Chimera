@@ -16,7 +16,7 @@ function GetMainWindowAt(point) {
 }
 
 const cursorPos = workspace.cursorPos;
-const window = GetMainWindowAt(cursorPos);
+let window = GetMainWindowAt(cursorPos);
 
 if (window) {
 	workspace.activeWindow = window;

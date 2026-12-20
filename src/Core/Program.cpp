@@ -26,7 +26,8 @@ void Program::Quit()
 void Program::Quit(int32_t exitCode, std::string_view errorMessage)
 {
 	{
-		std::lock_guard<std::mutex> lock(WaitMutex);
+		std::lock_guard lock { WaitMutex };
+
 		this->exitCode = exitCode;
 		this->errorMessage = errorMessage;
 		this->bRunning = false;
