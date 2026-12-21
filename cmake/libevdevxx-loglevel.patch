@@ -1,0 +1,12 @@
+diff --git a/src/Device.cpp b/src/Device.cpp
+--- a/src/Device.cpp
++++ b/src/Device.cpp
+@@ -45,7 +45,7 @@ namespace evdev {
+         noexcept
+     {
+         const Device* d = static_cast<const Device*>(data);
+-        d->log(LogLevel{priority},
++        d->log(static_cast<LogLevel>(priority),
+                file,
+                line,
+                func,

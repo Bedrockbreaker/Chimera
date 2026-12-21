@@ -1,17 +1,20 @@
-cmake_minimum_required(VERSION 3.22)
-project(Chimera VERSION 0.1.0)
+cmake_minimum_required(VERSION 3.28)
+project(Chimera
+	VERSION 1.0.0
+	LANGUAGES C CXX
+)
 
 # Build
 
 add_library(CPP26 INTERFACE)
 target_compile_features(CPP26 INTERFACE cxx_std_26)
 
+include(cmake/Dependencies.cmake)
+
 add_executable(Chimera)
 
 file(GLOB CHIMERA_SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/**/*.cpp")
 target_sources(Chimera PRIVATE ${CHIMERA_SOURCES})
-target_include_directories(Chimera PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/include")
-
 target_link_libraries(Chimera PUBLIC CPP26)
 
 configure_file(
@@ -19,62 +22,21 @@ configure_file(
 	"${CMAKE_CURRENT_SOURCE_DIR}/include/Core/Chimera.hpp"
 )
 
+target_link_libraries(Chimera
+	PRIVATE
+		udev++::udev++_static
+		libevdevxx::libevdevxx
+		dbus-cxx
+)
+
+target_include_directories(Chimera PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/include")
+
+# Packaging
+
 install(TARGETS Chimera DESTINATION bin)
 install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/include DESTINATION .)
 install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/LICENSE DESTINATION .)
 install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/assets DESTINATION .)
-
-include(FindPkgConfig)
-
-# Link against udev++
-
-find_package(udev++ REQUIRED)
-
-target_link_libraries(Chimera PRIVATE udev++::udev++)
-
-# Link against libevdevxx
-
-pkg_check_modules(libevdevxx REQUIRED IMPORTED_TARGET libevdevxx)
-
-target_link_libraries(Chimera PRIVATE PkgConfig::libevdevxx)
-
-# Link against dbus-cxx
-
-pkg_check_modules(dbus-cxx REQUIRED IMPORTED_TARGET dbus-cxx-2.0)
-
-target_link_libraries(Chimera PRIVATE PkgConfig::dbus-cxx)
-
-# Generate Proxies for KWin DBus Interface
-
-find_program(DBUS_CXX_XML2CPP NAMES dbus-cxx-xml2cpp REQUIRED)
-
-set(DBUS_XML "${CMAKE_CURRENT_SOURCE_DIR}/lib/dbus/kwin-scripting.xml")
-set(DBUS_GENERATED_DIR "${CMAKE_CURRENT_SOURCE_DIR}/src/generated/dbus")
-file(MAKE_DIRECTORY "${DBUS_GENERATED_DIR}")
-set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${DBUS_XML}")
-
-execute_process(
-	COMMAND
-		"${DBUS_CXX_XML2CPP}"
-		--proxy
-		"--xml=${DBUS_XML}"
-		--file
-
-	WORKING_DIRECTORY "${DBUS_GENERATED_DIR}"
-	
-	RESULT_VARIABLE GENERATOR_RESULT
-)
-
-if(NOT GENERATOR_RESULT EQUAL 0)
-	message(FATAL_ERROR "Failed to generate DBus Proxies")
-endif()
-
-file(GLOB DBUS_GENERATED_SOURCES CONFIGURE_DEPENDS "${DBUS_GENERATED_DIR}/*.cpp")
-
-target_sources(Chimera PRIVATE ${DBUS_GENERATED_SOURCES})
-target_include_directories(Chimera PRIVATE "${DBUS_GENERATED_DIR}")
-
-# Packaging
 
 include(InstallRequiredSystemLibraries)
 set(CPACK_RESOURCE_FILE_LICENSE "${CMAKE_CURRENT_SOURCE_DIR}/LICENSE")

@@ -11,3 +11,26 @@ Uses libevdev to grab devices specified in the config file (default `~/.config/c
 Internally modeled after the input systems found in game engines like Unity/Unreal, since that's what I'm familiar with.
 
 Maybe I'll update this README to contain better information about building/using/editing, but for now proceed at your own risk.
+
+## Building
+
+For Debian/Ubuntu:
+
+```sh
+sudo apt install \
+	build-essential \
+	cmake \
+	ninja-build \
+	git \
+	pkg-config \
+	autoconf \
+	automake \
+	libtool \
+	libudev-dev \
+	libasio-dev \
+	libevdev-dev \
+	libsigc++-3.0-dev
+
+cmake --preset debug
+cmake --build --preset debug
+```

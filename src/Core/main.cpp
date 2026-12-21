@@ -11,7 +11,9 @@
 #include "InputActions/Test.hpp"
 #include "InputActions/UniversalClose.hpp"
 #include "InputActions/UniversalNew.hpp"
+#include "InputBindings/InputBindingAny.hpp"
 #include "InputBindings/InputBindingButton.hpp"
+#include "InputBindings/InputBindingConstant.hpp"
 #include "InputBindings/InputBindingHold.hpp"
 #include "InputBindings/InputBindingRetrigger.hpp"
 #include "InputBindings/InputBindingShortcut.hpp"
@@ -28,19 +30,36 @@ int32_t main(int32_t argc, char* argv[])
 	InputBindingShortcut contextShortcut {
 		{ evdev::Code { KEY_LEFTCTRL }, evdev::Code { KEY_DOT } }
 	};
-	InputBindingShortcut universalCloseShortcut {
+	InputBindingShortcut universalClose1 {
 		{ evdev::Code { BTN_SIDE }, evdev::Code { BTN_MIDDLE } }
 	};
-	InputBindingShortcut universalNewShortcut {
+	InputBindingButton	 universalClose2 { evdev::Code { KEY_F14 } };
+	InputBindingAny		 universalClose { std::shared_ptr<InputBindingShortcut>(&universalClose1),
+										  std::shared_ptr<InputBindingButton>(&universalClose2) };
+	InputBindingShortcut universalNewShortcut1 {
 		{ evdev::Code { BTN_EXTRA }, evdev::Code { BTN_MIDDLE } }
 	};
-	InputBindingHold universalNewHold { std::shared_ptr<InputBindingShortcut>(&universalNewShortcut), 250, scheduler };
+	InputBindingButton universalNewShortcut2 { evdev::Code { KEY_F15 } };
+	InputBindingAny	   universalNewShortcut { std::shared_ptr<InputBindingShortcut>(&universalNewShortcut1),
+											  std::shared_ptr<InputBindingButton>(&universalNewShortcut2) };
+	InputBindingHold   universalNewHold { std::shared_ptr<InputBindingAny>(&universalNewShortcut), 250, scheduler };
 
-	InputBindingButton browserBackButton { evdev::Code { BTN_SIDE } };
-	InputBindingButton browserForwardButton { evdev::Code { BTN_EXTRA } };
+	InputBindingButton	 browserBackButton { evdev::Code { BTN_SIDE } };
+	InputBindingButton	 browserForwardButton { evdev::Code { BTN_EXTRA } };
+	InputBindingConstant bindingActive { InputBindingPhase::Active };
 
-	InputBindingRetrigger tabScrollTrigger { std::shared_ptr<InputBinding>(&browserForwardButton),
-											 { evdev::TypeCode { evdev::Type::rel, evdev::Code { REL_WHEEL } } } };
+	// InputBindingRetrigger tabScrollTrigger1 { std::shared_ptr<InputBinding>(&browserForwardButton),
+	// 										  { evdev::TypeCode { evdev::Type::rel, evdev::Code { REL_WHEEL } } } };
+	InputBindingRetrigger tabScrollTrigger2 { std::shared_ptr<InputBinding>(&bindingActive),
+											  { evdev::TypeCode { evdev::Type::rel, evdev::Code { REL_HWHEEL } } } };
+	// InputBindingAny		  tabScrollBase { std::shared_ptr<InputBindingRetrigger>(&tabScrollTrigger1),
+	// 									  std::shared_ptr<InputBindingRetrigger>(&tabScrollTrigger2) };
+	// InputBindingRetrigger tabScroll {
+	// 	std::shared_ptr<InputBindingAny>(&tabScrollBase),
+	// 	{ evdev::TypeCode { evdev::Type::rel, evdev::Code { REL_WHEEL } },
+	// 												   evdev::TypeCode { evdev::Type::rel, evdev::Code { REL_HWHEEL } }
+	// }
+	// };
 
 	InputBindingButton testButton { evdev::Code { KEY_MICMUTE } };
 
@@ -55,9 +74,9 @@ int32_t main(int32_t argc, char* argv[])
 	std::vector<std::unique_ptr<InputAction>> hotkeys {};
 	hotkeys.emplace_back(std::make_unique<EmergencyExit>(exitHold, input, ipc));
 	hotkeys.emplace_back(std::make_unique<Context>(contextShortcut, input, ipc));
-	hotkeys.emplace_back(std::make_unique<UniversalClose>(universalCloseShortcut, input, ipc));
+	hotkeys.emplace_back(std::make_unique<UniversalClose>(universalClose, input, ipc));
 	hotkeys.emplace_back(std::make_unique<UniversalNew>(universalNewHold, input, ipc));
-	hotkeys.emplace_back(std::make_unique<TabScroll>(tabScrollTrigger, browserForwardButton, input, ipc));
+	hotkeys.emplace_back(std::make_unique<TabScroll>(tabScrollTrigger2, browserForwardButton, input, ipc));
 	hotkeys.emplace_back(std::make_unique<BrowserForwardBack>(browserForwardButton, browserBackButton, input, ipc));
 	hotkeys.emplace_back(std::make_unique<Test>(testButton, input, ipc));
 

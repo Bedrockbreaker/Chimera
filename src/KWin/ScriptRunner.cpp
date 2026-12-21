@@ -10,12 +10,13 @@
 #include "GetHoveredWindow.hpp"
 #include "KWin/Template.hpp"
 #include "KWin/Types.hpp"
-#include "KWinScriptingProxy.h"
 
 void ScriptRunner::Initialize()
 {
-	KWinScriptingObject = KWin::KWinScriptingProxy::create(Connection);
-	KWinScriptingInterface = KWinScriptingObject->getorg_kde_kwin_ScriptingInterface();
+	KWinScriptingObject = Connection->create_object_proxy("org.kde.KWin", "/Scripting");
+	KWinScriptingInterface = KWinScriptingObject->create_interface("org.kde.kwin.Scripting");
+	KWinLoadScript = KWinScriptingInterface->create_method<int32_t(std::string, std::string)>("loadScript");
+	KWinUnloadScript = KWinScriptingInterface->create_method<bool(std::string)>("unloadScript");
 }
 
 void ScriptRunner::GetActiveWindow(std::function<KWin::GetWindowT> callback)
@@ -62,7 +63,7 @@ ScriptHandle& ScriptRunner::LoadScript(std::filesystem::path file, std::string_v
 
 	if (firstUnusedIndex == -1)
 	{
-		ActiveScripts.emplace_back(KWinScriptingInterface, file, scriptId);
+		ActiveScripts.emplace_back(KWinLoadScript, KWinUnloadScript, file, scriptId);
 		firstUnusedIndex = ActiveScripts.size() - 1;
 	}
 	else

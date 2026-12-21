@@ -2,7 +2,6 @@
 
 #include <linux/input-event-codes.h>
 
-#include "InputActions/BrowserForwardBack.hpp"
 #include "InputSystem/InputAction.hpp"
 
 struct TabScroll : public InputAction

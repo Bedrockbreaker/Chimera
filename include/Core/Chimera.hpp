@@ -1,3 +1,3 @@
 #pragma once
 
-#define CHIMERA_VERSION "0.1.0"
+#define CHIMERA_VERSION "1.0.0"

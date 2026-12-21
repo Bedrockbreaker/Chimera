@@ -9,7 +9,7 @@ int32_t ScriptHandle::Load()
 {
 	ASSERT(KWinId == -1, "Attempted to load already-loaded script.");
 
-	KWinId = KWinScriptingInterface->loadScript(FilePath, Name);
+	KWinId = (*KWinLoadScript)(FilePath, Name);
 	return KWinId;
 }
 
@@ -29,7 +29,7 @@ void ScriptHandle::Unload()
 			ResponseSink.reset();
 		}
 
-		KWinScriptingInterface->unloadScript(Name);
+		(*KWinUnloadScript)(Name);
 	}
 
 	KWinId = -1;

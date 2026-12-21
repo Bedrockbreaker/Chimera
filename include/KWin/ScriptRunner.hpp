@@ -5,17 +5,19 @@
 
 #include "Core/ScriptHandle.hpp"
 #include "KWin/Types.hpp"
-#include "KWinScriptingProxy.h"
-#include "org_kde_kwin_ScriptingProxy.h"
 
 class ScriptRunner
 {
 private:
 	std::shared_ptr<DBus::Connection> Connection;
 
-	std::shared_ptr<KWin::KWinScriptingProxy> KWinScriptingObject;
+	std::shared_ptr<DBus::ObjectProxy> KWinScriptingObject;
 
-	std::shared_ptr<KWin::org_kde_kwin_ScriptingProxy> KWinScriptingInterface;
+	std::shared_ptr<DBus::InterfaceProxy> KWinScriptingInterface;
+
+	std::shared_ptr<DBus::MethodProxy<int32_t(std::string, std::string)>> KWinLoadScript;
+
+	std::shared_ptr<DBus::MethodProxy<bool(std::string)>> KWinUnloadScript;
 
 	std::vector<ScriptHandle> ActiveScripts;
 

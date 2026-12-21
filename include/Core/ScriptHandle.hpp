@@ -8,7 +8,6 @@
 #include <string>
 
 #include "Core/Debug.hpp"
-#include "org_kde_kwin_ScriptingProxy.h"
 
 class ScriptHandle
 {
@@ -19,7 +18,9 @@ private:
 
 	int32_t KWinId = -1;
 
-	std::shared_ptr<KWin::org_kde_kwin_ScriptingProxy> KWinScriptingInterface;
+	std::shared_ptr<DBus::MethodProxy<int32_t(std::string, std::string)>> KWinLoadScript;
+
+	std::shared_ptr<DBus::MethodProxy<bool(std::string)>> KWinUnloadScript;
 
 	std::shared_ptr<DBus::Object> ResponseSink;
 
@@ -27,10 +28,12 @@ public:
 	ScriptHandle() = default;
 
 	ScriptHandle(
-		std::shared_ptr<KWin::org_kde_kwin_ScriptingProxy> kwinScriptingObject,
-		const std::filesystem::path&					   filePath,
-		std::string_view								   scriptName)
-		: KWinScriptingInterface(kwinScriptingObject),
+		std::shared_ptr<DBus::MethodProxy<int32_t(std::string, std::string)>> kwinLoadScript,
+		std::shared_ptr<DBus::MethodProxy<bool(std::string)>>				  kwinUnloadScript,
+		const std::filesystem::path&										  filePath,
+		std::string_view													  scriptName)
+		: KWinLoadScript(kwinLoadScript),
+		  KWinUnloadScript(kwinUnloadScript),
 		  FilePath(filePath),
 		  Name(scriptName) {};
 
@@ -44,7 +47,8 @@ public:
 		: FilePath(std::move(other.FilePath)),
 		  Name(std::move(other.Name)),
 		  KWinId(other.KWinId),
-		  KWinScriptingInterface(std::move(other.KWinScriptingInterface)),
+		  KWinLoadScript(std::move(other.KWinLoadScript)),
+		  KWinUnloadScript(std::move(other.KWinUnloadScript)),
 		  ResponseSink(std::move(other.ResponseSink))
 	{
 		other.KWinId = -1;
@@ -55,7 +59,8 @@ public:
 		FilePath = std::move(other.FilePath);
 		Name = std::move(other.Name);
 		KWinId = other.KWinId;
-		KWinScriptingInterface = std::move(other.KWinScriptingInterface);
+		KWinLoadScript = std::move(other.KWinLoadScript);
+		KWinUnloadScript = std::move(other.KWinUnloadScript);
 		ResponseSink = std::move(ResponseSink);
 
 		other.KWinId = -1;
